@@ -87,6 +87,7 @@ For each criterion you can observe:
 - **Outside in.** Drive the system only through its public surface: URLs, visible text, accessible roles and labels, HTTP routes, exported functions named in the testing seams. You may read routes, component names, and accessible labels to *reach* the behavior; never read business logic to decide what the result *should* be.
 - **Expected values come from the spec.** Quote the criterion's wording or worked example. If the spec does not state a value precisely enough to assert, the criterion is `Not verified (criterion not testable as written)` — a candidate for `/spec-edit`.
 - **One criterion, at least one test.** Add one hostile case when the criterion implies a boundary: another tenant's data, the wrong role, empty input, a duplicate, the limit value.
+- **Invariants (`NEVER:` criteria).** Test them across many orders and inputs, not one example: interleave the actions (two users, a retry, a repeated or concurrent call) and assert the rule after each step. If the package already has a property-based library (`fast-check`, `hypothesis`, `proptest`, `rapid`…), use it to generate the sequences; if not, write 2–3 hand-picked hostile orderings and say in the report that the invariant was sampled, not explored.
 - **Traceable.** Name each test after its criterion (e.g. `spec 04 · C3 · user cannot open another company's invoice`) so a failure points straight back to the spec.
 - **New files only.** Create new test files; never edit or delete existing tests, fixtures, or production code. A shared helper you would need to change is a finding, not an edit.
 - **Test environment only.** Use the project's test database, test env file, and mocking setup (e.g. MSW if present). Never point tests at a real or production database or URL, and never run commands that wipe or reseed real data.
@@ -122,6 +123,8 @@ The report is your final message, and the main session fixes from it: return it 
   - **Likely direction:** code drifted (fix the code) · or spec stale (`/spec-edit`) when the spec itself looks wrong — never decide silently when it is ambiguous.
 
 **Not verified** (one line each): criterion, reason, and the one thing that would make it testable.
+
+**Sampled invariants** (only when no property-based library was found): criterion and the library that would explore it (e.g. "add `fast-check` to `apps/web`").
 
 **Files created:**
 

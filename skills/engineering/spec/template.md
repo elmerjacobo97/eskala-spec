@@ -183,6 +183,8 @@ Start with a brief **Testing seams** block (when the project has a test suite an
 
 Cover the error and edge cases that would hurt most if broken, not only the happy path. For a subtle case, an optional `WHEN <action> THEN <result>` phrasing keeps it unambiguous: "WHEN the high-score list is empty THEN the scores screen shows 'No scores yet'."
 
+When the feature has shared state (cache, queue, session, retries, concurrent requests, multi-step flows), add 1–3 **invariants**: rules that must hold in any order of events, not only in the cases you thought of. Write them as criteria with a `NEVER` prefix, each naming who or what is protected: "NEVER: a cached image generated for one user is served to another user." "NEVER: retrying the payment charges the card twice." Skip them for features with no shared state.
+
 At the end of a run, `/spec-impl` verifies these one by one and marks `- [x]` only the ones it can prove with real evidence (test suite, build, linter, or the check described). Everything else stays unchecked for the human to verify.
 
 **Anti-patterns to avoid:**
