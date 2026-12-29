@@ -296,8 +296,6 @@ For the method to work, you also need to create the `specs/` folder at the proje
 mkdir specs
 ```
 
-Optionally, add a `specs/README.md` documenting the convention (see the example in this repo).
-
 ---
 
 ## Usage

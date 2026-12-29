@@ -286,8 +286,6 @@ Para que el método funcione, también necesitas crear la carpeta `specs/` en la
 mkdir specs
 ```
 
-Opcionalmente, añade un `specs/README.md` que documente la convención (ver el ejemplo en este repo).
-
 ---
 
 ## Uso
