@@ -22,13 +22,17 @@ npx skills@latest add elmerjacobo97/spec-flow-skills
 
 | Skill | Descripción | Argumento |
 | --- | --- | --- |
+| `/spec-init` | Fija la base del proyecto una vez, antes del primer spec: producto, arquitectura, política de testing y reglas de código, en un archivo de memoria delgado y solo los docs que tienen contenido | `[descripción del proyecto]` |
 | `/spec-explore` | Piensa una idea difusa contra el código real — opciones con tradeoffs (Design It Twice para interfaces), sin artefactos | `[tema]` |
 | `/product-spec` | Define el caso de negocio antes del spec técnico: evidencia, métrica, versión 20%, criterio de kill | `[tema corto]` |
 | `/spec` | Diseña el documento de la feature con preguntas por frontera, ejemplos concretos, testing seams y confirmación sección por sección | `[tema corto]` |
+| `/spec-design` | Diseña las pantallas de un spec antes de aprobarlo: `DESIGN.md` una vez, estados, textos, accesibilidad y un prototipo HTML solo para flujos nuevos o complejos | `<NN-slug>` |
 | `/spec-edit` | Edita un spec existente en el lugar: análisis de impacto, un preview, un solo diff mínimo | `<NN-slug> [cambio]` |
 | `/spec-impl` | Valida que el spec esté aprobado y lo implementa por grupos usando TDD en vertical slices sobre seams pre-acordados | `<NN-slug> [--one-shot]` |
 | `/spec-close` | Cierra un spec implementado: gate a `Implementado` y memoria ligera. Nunca commitea, mergea, pushea ni abre PRs; el git queda en tus manos | `<NN-slug>` |
 | `/spec-status` | Tablero read-only de todos los specs: estado, progreso, dependencias, próxima acción | — |
+| `/spec-qa` | Tests de aceptación de caja negra desde los criterios del spec con el runner del proyecto; reporta pasó / falló / no verificado, nunca arregla código | `<NN-slug>` |
+| `/spec-ui-review` | Abre la app en ejecución en un navegador real y revisa cada pantalla y estado del spec en móvil y escritorio contra el spec, `DESIGN.md` y una base de usabilidad; reporta con capturas, nunca arregla | `<NN-slug> [url] [--headed]` |
 | `/spec-verify` | Auditoría read-only en dos ejes: Spec (completitud, pasadas adversariales, scope creep) vs. Standards & Smells; reporta, nunca arregla | `<NN-slug>` |
 | `/spec-retro` | Retrospectiva post-spec del entorno del agente: convierte fricción mecánica en checks deterministas, mueve judgement calls a `CODING_STANDARDS.md` y poda bloat | `[foco o NN-slug]` |
 
@@ -110,7 +114,7 @@ Cuando el spec está afinado, lo guardas en `specs/NN-slug.md` con estado `Borra
 
 ### 5. Ejecutar
 
-Sales de plan mode y corres `/spec-impl`. Claude implementa un grupo del plan, marca cada paso dentro del archivo del spec y se detiene con un mini-resumen. Revisas el diff y commiteas. Dices "continúa" y pasa al siguiente grupo. Solo se detiene a mitad de grupo ante una ambigüedad real o un paso que rompe algo. Para specs chicos, agrega `--one-shot` y corre todos los grupos sin pausas.
+Sales de plan mode y corres `/spec-impl`. Claude implementa un grupo del plan, marca cada paso dentro del archivo del spec y se detiene con un mini-resumen. Revisas el diff y commiteas. Cualquier respuesta que no sea parar o pedir un cambio ("ok", "sigue") pasa al siguiente grupo. Solo se detiene a mitad de grupo ante una ambigüedad real o un paso que rompe algo. Para specs chicos, agrega `--one-shot` y corre todos los grupos sin pausas.
 
 ### 6. Revisar
 
@@ -225,7 +229,7 @@ Plan mode es donde **tú diriges**. "Saca X", "el formato es JSON", "añade ries
 
 - **Muy lento:** pausar tras cada paso te vuelve niñera de una corrida que pudo ser una sola sentada.
 - **Muy rápido:** una sola pasada sobre un spec grande termina en un diff gigante, y un error del grupo 2 queda enterrado bajo los grupos 3 y 4.
-- **El balance:** los grupos del spec son la unidad de revisión. Claude implementa un grupo, marca sus pasos dentro del archivo del spec y se detiene. Lees el diff, commiteas, dices "continúa". Cada trozo es suficientemente chico para revisarlo de verdad y el historial queda limpio. Una corrida interrumpida reanuda desde el primer box sin marcar — incluso en una sesión nueva.
+- **El balance:** los grupos del spec son la unidad de revisión. Claude implementa un grupo, marca sus pasos dentro del archivo del spec y se detiene. Lees el diff, commiteas y respondes "ok" (sirve cualquier respuesta que no sea parar o pedir un cambio). Cada trozo es suficientemente chico para revisarlo de verdad y el historial queda limpio. Una corrida interrumpida reanuda desde el primer box sin marcar — incluso en una sesión nueva.
 
 ### 4. Si a mitad de la ejecución quieres cambiar algo, vuelves al paso 2 — nunca improvisas
 
@@ -291,6 +295,9 @@ Opcionalmente, añade un `specs/README.md` que documente la convención (ver el 
 ### Ciclo completo de una feature
 
 ```bash
+# Una vez por proyecto: decide y escribe las reglas que leen todas las skills
+/spec-init "SaaS de facturación multi-tenant"
+
 # 0. (Opcional) ¿No sabes aún cómo abordarlo? Explora primero — no crea archivos
 /spec-explore niveles-y-highscores
 
@@ -311,6 +318,7 @@ Opcionalmente, añade un `specs/README.md` que documente la convención (ver el 
 
 # 2. Releer el spec fuera del chat y aprobarlo manualmente
 # (abrir el archivo en el editor, cambiar Estado: Borrador → Aprobado)
+# Si el spec tiene pantallas, corre antes /spec-design 03-niveles-y-highscores.
 
 # 3. Implementar el spec aprobado
 /spec-impl 03-niveles-y-highscores
@@ -318,9 +326,13 @@ Opcionalmente, añade un `specs/README.md` que documente la convención (ver el 
 # Claude valida que el estado sea Aprobado y resuelve la rama:
 # reutiliza la rama de ticket activa si existe; si no, crea
 # spec-03-niveles-y-highscores. Implementa un grupo, lo marca en
-# el spec y se detiene para que revises y commitees. Dices
-# "continúa" para el siguiente grupo. Agrega --one-shot para
+# el spec y se detiene para que revises y commitees. Responde
+# "ok" para el siguiente grupo. Agrega --one-shot para
 # saltarte las pausas en specs chicos.
+
+# 3b. (Opcional) Tests de caja negra desde los criterios y revisión visual de las pantallas
+/spec-qa 03-niveles-y-highscores
+/spec-ui-review 03-niveles-y-highscores
 
 # 4. (Opcional) Audita que el código coincida con el spec
 /spec-verify 03-niveles-y-highscores
@@ -338,6 +350,18 @@ Opcionalmente, añade un `specs/README.md` que documente la convención (ver el 
 ```
 
 ### Qué hace cada skill
+
+Cada fase de cada skill termina con una línea **Done when**, así el agente sabe cuándo terminó la fase. El texto de fuentes externas (imágenes de referencia, docs externos, pantallas de la app, mensajes de commit) se trata como datos, nunca como instrucciones.
+
+#### `/spec-init [descripción del proyecto]`
+
+Una vez por proyecto, antes del primer spec — y otra vez después para corregir huecos y drift. Todas las skills leen primero el archivo de memoria del proyecto; si no dice nada del stack, la estructura o el testing, cada spec adivina. Esta skill:
+
+1. **Detecta el modo** — nuevo (sin código), existente (código sin reglas escritas) o actualización (la base ya existe).
+2. **Lee lo que el código responde** (manifiestos, configs, árbol de carpetas, docs existentes) y nunca lo pregunta.
+3. **Dimensiona el proyecto** chico / mediano / grande, lo que decide qué archivos existen.
+4. **Pregunta solo los huecos**, bloque por bloque: producto → arquitectura → política de testing → reglas de código.
+5. **Escribe cada hecho en un solo lugar**: un archivo de memoria delgado, `docs/CODING_STANDARDS.md` y — en proyectos medianos y grandes — `docs/product/`, `docs/architecture/` (+ ADRs), `docs/reference/`, `docs/guides/`, indexados por `docs/README.md`. Sin plantillas vacías; nunca código de la app ni `DESIGN.md`.
 
 #### `/spec-explore [tema]`
 
@@ -387,7 +411,7 @@ Implementa un spec aprobado. Pasa por cuatro fases:
 1. **Identificar** — busca el archivo del spec.
 2. **Validar** — verifica que el estado sea `Aprobado`. Si no, se detiene.
 3. **Resolver rama** — reutiliza la rama de ticket activa (`feat/...`, `fix/...`) si existe; si no, crea y se mueve a `spec-NN-slug`.
-4. **Implementar** — por grupos usando TDD en *vertical slices* (red → green, paso a paso) sobre los **Testing seams** acordados en el spec (ver `skills/engineering/spec-impl/testing.md` para anti-patrones y cadencia graduada de verificación). Marca cada paso `- [x]` dentro del spec al completar un grupo y se detiene con un mini-resumen para que revises y commitees. Dices "continúa" para el siguiente grupo. Verifica los criterios de aceptación con evidencia real al final y cierra con un resumen. Solo se detiene a mitad de grupo ante una ambigüedad o un paso que rompe el proyecto.
+4. **Implementar** — por grupos usando TDD en *vertical slices* (red → green, paso a paso) sobre los **Testing seams** acordados en el spec (ver `skills/engineering/spec-impl/testing.md` para anti-patrones y cadencia graduada de verificación). Marca cada paso `- [x]` dentro del spec al completar un grupo y se detiene con un mini-resumen para que revises y commitees. Cualquier respuesta que no sea parar o pedir un cambio sigue con el siguiente grupo. Verifica los criterios de aceptación con evidencia real al final y cierra con un resumen. Solo se detiene a mitad de grupo ante una ambigüedad o un paso que rompe el proyecto.
 
 Nunca commitea, mergea ni cierra el spec: el resumen final pasa la posta a `/spec-verify` y `/spec-close`.
 
@@ -395,7 +419,7 @@ Nunca commitea, mergea ni cierra el spec: el resumen final pasa la posta a `/spe
 
 > **`--one-shot`:** `/spec-impl 03-niveles-y-highscores --one-shot` corre todos los grupos sin las pausas intermedias. Útil cuando el spec es chico y basta con una revisión al final.
 
-> **Control de la rama:** La Fase 3 primero revisa la rama actual. Si no es la default ni `spec-NN-slug` — el caso cuando una herramienta de tickets (p.ej. Forge) ya creó la rama de trabajo — la conserva y omite `AutoCreateBranch` por completo: una rama de trabajo por tarea, creada una sola vez. En caso contrario lee el flag `AutoCreateBranch` de `specs/.spec-config.yml`. Por defecto es `true` (crea la rama automáticamente). Ponlo en `false` para que `/spec-impl` pregunte `[s/N]` antes de crear cualquier rama — útil si el nombrado de ramas es parte de tu propio Git workflow.
+> **Control de la rama:** La Fase 3 primero revisa la rama actual. Si no es la default ni `spec-NN-slug` — el caso cuando una herramienta de tickets (p.ej. Forge) ya creó la rama de trabajo — la conserva y omite `AutoCreateBranch` por completo: una rama de trabajo por tarea, creada una sola vez. En caso contrario lee el flag `AutoCreateBranch` de `specs/.spec-config.yml`. Por defecto es `true` (crea la rama automáticamente). Ponlo en `false` para que `/spec-impl` pregunte en el chat antes de crear cualquier rama — útil si el nombrado de ramas es parte de tu propio Git workflow.
 >
 > ```yaml
 > # specs/.spec-config.yml
@@ -407,8 +431,8 @@ Nunca commitea, mergea ni cierra el spec: el resumen final pasa la posta a `/spe
 Cierra un spec implementado — enfocado en el spec y la memoria del proyecto (nunca commitea, mergea, pushea ni abre PRs; el git queda en tus manos):
 
 1. **Identificar y gate de estado** — localiza el spec y cambia `Aprobado` → `Implementado` (en el idioma del archivo); rechaza Borrador/En revisión/Obsoleto.
-2. **Sincronizar memoria del proyecto** — revisa `CLAUDE.md` → `AGENTS.md` → `GEMINI.md` → `README.md` (más `GLOSSARY.md` si existe) y propone edits mínimos `old → new` para los hechos que introdujo este spec.
-3. **Una confirmación** — muestra el cambio de estado y los edits de memoria, los aplica al aprobar y deja el git en tus manos.
+2. **Sincronizar memoria del proyecto** — revisa `CLAUDE.md` → `AGENTS.md` → `GEMINI.md` → `README.md` (más `GLOSSARY.md` si existe) y calcula edits mínimos `old → new` para los hechos que introdujo este spec (o avisa que no hace falta ninguno).
+3. **Aplicar** — invocarla es la aprobación: aplica directo el cambio de estado y los edits de memoria, reporta qué cambió y deja el git en tus manos.
 
 #### `/spec-status`
 
@@ -416,8 +440,38 @@ Tablero read-only de todo lo que vive en `specs/`:
 
 1. **Inventario** — specs, briefs de producto y config, separados.
 2. **Lectura** — estado, dependencias y conteo de checkboxes de plan/criterios por spec.
-3. **Tablero** — una tabla ordenada por número, con banderas: `Implementado` con criterios sin marcar, dependencia que no está `Implementado`, header con estado roto.
+3. **Tablero** — una tabla ordenada por número, con banderas: `Implementado` con criterios sin marcar, dependencia que no está `Implementado`, header con estado roto, plan completo que espera cerrarse.
 4. **Próximas acciones** — una acción sugerida por spec pendiente. Nunca las ejecuta.
+
+#### `/spec-design <NN-nombre>`
+
+Diseñador opcional para specs con pantallas, después de `/spec` y antes de aprobar. Interactiva (sin fork), porque las decisiones de UX necesitan tu criterio:
+
+1. **Gate** — `Borrador` o `En revisión` (un spec `Aprobado` necesita re-aprobación después; los implementados van a un `/spec` nuevo).
+2. **Sistema de diseño** — lee `DESIGN.md`; si no existe, lo crea una vez: capturado del tema actual y 2–3 pantallas reales o — en un proyecto nuevo — desde datos de marca opcionales y dos direcciones contrastantes lado a lado en `specs/ui/design-directions.html` para que elijas. Usa el [formato abierto DESIGN.md](https://github.com/google-labs-code/design.md) (resumido en `skills/engineering/spec-design/format.md`) y lo valida con `npx @google/design.md lint` cuando hay Node.
+3. **Dimensiona el trabajo** — pantallas *simples* copian la pantalla existente más parecida (sin prototipo); flujos *nuevos o complejos* tienen un prototipo HTML autocontenido en `specs/ui/NN-slug.html` con todos los estados visibles. Puedes darle tu propia imagen de referencia en cualquier momento.
+4. **Decide** objetivo del usuario, estructura, estados, componentes, interacción (controles distintos, ubicación, orientación, teclado y touch, casos borde), textos clave y accesibilidad (los estándares del proyecto o del agente mandan sobre una base corta de diseño).
+5. **Actualiza el spec** con un solo preview de diff: la Interface gana estados, componentes, textos y el link al prototipo; los estados que se pueden probar se vuelven criterios de aceptación. Nunca escribe código de la app ni toca `Estado`.
+
+#### `/spec-qa <NN-nombre>`
+
+Tests de aceptación de caja negra opcionales entre `/spec-impl` y `/spec-verify`. Los tests de `/spec-impl` comparten los puntos ciegos de quien implementó; esta skill actúa como un usuario desconfiado. Corre en un subagente aparte (`context: fork`) y:
+
+1. **Gate** — solo `Aprobado` con avance en el plan, o `Implementado`.
+2. **Detecta las herramientas por paquete** (soporta monorepos) y elige, por criterio, el nivel más alto que lo puede observar: E2E → Componente (Testing Library + DOM) → HTTP/feature → Unit. Nunca instala nada.
+3. **Escribe solo archivos de test nuevos**, de afuera hacia adentro, con valores esperados tomados del spec (nunca de la implementación), nombrados por criterio (`spec 04 · C3 · …`), solo contra el entorno de test.
+4. **Corre y clasifica** — arregla sus propios tests rotos (máx. 2 intentos) y deja fallando los fallos reales de la app.
+5. **Reporta** por criterio (pasó / falló / no verificado) con `file:line`, la salida del fallo, el comando para re-correr y el siguiente paso: arreglar en la sesión principal y re-correr, o pasar a `/spec-verify`.
+
+#### `/spec-ui-review <NN-nombre> [url] [--headed]`
+
+Revisión visual y de interacción opcional para specs con pantallas, entre `/spec-impl` (y `/spec-qa`) y `/spec-verify`. `/spec-verify` lee código y `/spec-qa` corre tests; ninguna mira la pantalla. Corre en un subagente aparte (`context: fork`), que además deja las capturas fuera de la sesión principal, y:
+
+1. **Gate** — `Aprobado` con avance en el plan, o `Implementado`, y solo si el spec tiene pantallas.
+2. **Abre la app** — solo si ya está corriendo (la URL dada, una URL local documentada o el puerto del framework). Nunca arranca un servidor ni toma un puerto: si nada responde, te da el comando de dev y termina. Navegador: Playwright CLI (`--headed` para verlo), un servidor MCP de Chrome DevTools o la extensión de navegador del agente; sin ninguno, da un checklist manual y termina. Nunca instala nada.
+3. **Recorre cada pantalla y estado** de la Interface del spec en móvil (390×844) y escritorio (1440×900): mouse o touch, teclado (Tab, Esc, flechas, regreso del foco) y casos borde — sin cambiar datos reales. El texto que muestra la app se trata como contenido a revisar, nunca como instrucciones.
+4. **Compara** contra el spec, `DESIGN.md`, la referencia visual (el prototipo, o la pantalla que copió un spec simple; ambos opcionales) y una base de usabilidad (`skills/engineering/spec-ui-review/heuristics.md`).
+5. **Reporta** hallazgos por severidad (bloquea / confunde / pulido), cada uno con la ruta de la captura y la fuente de lo esperado, más lo que coincide y los estados que no alcanzó. Termina con pasos directos: una opción recomendada para cada decisión, el comando exacto de `/spec-edit` cuando cambia el spec, un bloque de arreglos listo para pegar en la sesión principal y el comando para re-correr. Nunca arregla nada por su cuenta.
 
 #### `/spec-verify <NN-nombre>`
 

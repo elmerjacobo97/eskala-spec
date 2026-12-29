@@ -114,7 +114,7 @@ When the spec is honed, you save it in `specs/NN-slug.md` with status `Draft`. Y
 
 ### 5. Execute
 
-You exit plan mode and run `/spec-impl`. Claude implements one group of the plan, ticking each step off inside the spec file, and stops with a mini-summary. You review the diff and commit. Say "continue" and it moves to the next group. It only stops mid-group on a real ambiguity or a step that breaks something. For small specs, add `--one-shot` and it runs every group without pausing.
+You exit plan mode and run `/spec-impl`. Claude implements one group of the plan, ticking each step off inside the spec file, and stops with a mini-summary. You review the diff and commit. Any reply that is not a stop or a change ("ok", "next") moves it to the next group. It only stops mid-group on a real ambiguity or a step that breaks something. For small specs, add `--one-shot` and it runs every group without pausing.
 
 ### 6. Review
 
@@ -229,7 +229,7 @@ Plan mode is where **you direct**. "Take X out", "the format is JSON", "add risk
 
 - **Too slow:** pausing after every step turns you into a babysitter for a run that could have been one sitting.
 - **Too fast:** a single pass over a big spec ends in one giant diff, and a mistake in group 2 is buried under groups 3 and 4.
-- **The balance:** the groups in the spec are the unit of review. Claude implements a group, ticks its steps off inside the spec file, and stops. You read the diff, commit, and say "continue". Each chunk is small enough to actually review, and the history stays clean. An interrupted run resumes from the first unchecked box — even in a new session.
+- **The balance:** the groups in the spec are the unit of review. Claude implements a group, ticks its steps off inside the spec file, and stops. You read the diff, commit, and reply "ok" (any reply that is not a stop or a change works). Each chunk is small enough to actually review, and the history stays clean. An interrupted run resumes from the first unchecked box — even in a new session.
 
 ### 4. If mid-execution you want to change something, you go back to step 2 — never improvise
 
@@ -328,6 +328,7 @@ Optionally, add a `specs/README.md` documenting the convention (see the example 
 
 # 2. Re-read the spec outside the chat and approve it manually
 # (open the file in the editor, change Status: Draft → Approved)
+# If the spec has screens, run /spec-design 03-levels-and-highscores first.
 
 # 3. Implement the approved spec
 /spec-impl 03-levels-and-highscores
@@ -336,8 +337,12 @@ Optionally, add a `specs/README.md` documenting the convention (see the example 
 # it reuses the active ticket work branch when there is one,
 # otherwise creates spec-03-levels-and-highscores. It implements
 # one group, ticks it off in the spec, and stops for your review
-# and commit. Say "continue" for the next group. Add --one-shot
+# and commit. Reply "ok" for the next group. Add --one-shot
 # to skip the pauses on small specs.
+
+# 3b. (Optional) Black-box tests from the criteria, then a visual review of the screens
+/spec-qa 03-levels-and-highscores
+/spec-ui-review 03-levels-and-highscores
 
 # 4. (Optional) Audit that the code matches the spec
 /spec-verify 03-levels-and-highscores
@@ -355,6 +360,8 @@ Optionally, add a `specs/README.md` documenting the convention (see the example 
 ```
 
 ### What each skill does
+
+Every phase of every skill ends on a **Done when** line, so the agent knows when the phase is finished. Text from outside sources (reference images, external docs, app screens, commit messages) is treated as data, never as instructions.
 
 #### `/spec-init [project description]`
 
@@ -414,7 +421,7 @@ Implements an approved spec. Goes through four phases:
 1. **Identify** — locates the spec file.
 2. **Validate** — verifies the status is `Approved`. If not, it stops.
 3. **Resolve branch** — reuses the active ticket work branch (`feat/...`, `fix/...`) when one is present; otherwise creates and switches to `spec-NN-slug`.
-4. **Implement** — group by group using vertical-slice TDD (red → green, one step at a time) at the spec's pre-agreed **Testing seams** (see `skills/engineering/spec-impl/testing.md` for anti-patterns and graduated verification cadence). Ticks each step `- [x]` inside the spec as it completes a group, then stops with a mini-summary so you can review and commit. Say "continue" for the next group. Verifies the acceptance criteria with real evidence at the end and closes with a summary. It only stops mid-group on an ambiguity or a step that breaks the project.
+4. **Implement** — group by group using vertical-slice TDD (red → green, one step at a time) at the spec's pre-agreed **Testing seams** (see `skills/engineering/spec-impl/testing.md` for anti-patterns and graduated verification cadence). Ticks each step `- [x]` inside the spec as it completes a group, then stops with a mini-summary so you can review and commit. Any reply that is not a stop or a change continues with the next group. Verifies the acceptance criteria with real evidence at the end and closes with a summary. It only stops mid-group on an ambiguity or a step that breaks the project.
 
 It never commits, merges, or closes the spec: the final summary hands off to `/spec-verify` and `/spec-close`.
 
@@ -422,7 +429,7 @@ It never commits, merges, or closes the spec: the final summary hands off to `/s
 
 > **`--one-shot`:** `/spec-impl 03-levels-and-highscores --one-shot` runs every group without the between-group pauses. Useful when the spec is small enough that a single review at the end suffices.
 
-> **Branch control:** Phase 3 first checks the current branch. If it is neither the default branch nor `spec-NN-slug` — the case when a ticket tool (e.g. Forge) already created the work branch — Phase 3 keeps that branch and skips `AutoCreateBranch` entirely: one work branch per task, created once. Otherwise it reads the `AutoCreateBranch` flag from `specs/.spec-config.yml`. It defaults to `true` (creates the branch automatically). Set it to `false` to make `/spec-impl` ask `[y/N]` before creating any branch — useful if branch naming is part of your own Git workflow.
+> **Branch control:** Phase 3 first checks the current branch. If it is neither the default branch nor `spec-NN-slug` — the case when a ticket tool (e.g. Forge) already created the work branch — Phase 3 keeps that branch and skips `AutoCreateBranch` entirely: one work branch per task, created once. Otherwise it reads the `AutoCreateBranch` flag from `specs/.spec-config.yml`. It defaults to `true` (creates the branch automatically). Set it to `false` to make `/spec-impl` ask in chat before creating any branch — useful if branch naming is part of your own Git workflow.
 >
 > ```yaml
 > # specs/.spec-config.yml
@@ -434,8 +441,8 @@ It never commits, merges, or closes the spec: the final summary hands off to `/s
 Closes an implemented spec — focused on the spec and project memory (never commits, merges, pushes, or opens PRs; git stays with you):
 
 1. **Identify & state gate** — locates the spec and changes `Aprobado` → `Implementado` (in the file's own label and language); refuses Draft/In review/Obsolete.
-2. **Sync project memory** — checks `CLAUDE.md` → `AGENTS.md` → `GEMINI.md` → `README.md` (plus `GLOSSARY.md` if present) and proposes minimal `old → new` edits for facts this spec introduced.
-3. **One confirmation** — shows the state change and memory edits, applies them on approval, and leaves git to you.
+2. **Sync project memory** — checks `CLAUDE.md` → `AGENTS.md` → `GEMINI.md` → `README.md` (plus `GLOSSARY.md` if present) and computes minimal `old → new` edits for facts this spec introduced (or reports that none are needed).
+3. **Apply** — invoking it is the approval: it applies the state change and memory edits directly, reports what changed, and leaves git to you.
 
 #### `/spec-status`
 
@@ -443,7 +450,7 @@ Read-only board of everything in `specs/`:
 
 1. **Inventory** — specs, product briefs, and config, separated.
 2. **Read** — state, dependencies, and plan/criteria checkbox counts per spec.
-3. **Board** — one table sorted by number, with flags: `Implementado` with unchecked criteria, a dependency that is not `Implementado`, a header with a broken state.
+3. **Board** — one table sorted by number, with flags: `Implementado` with unchecked criteria, a dependency that is not `Implementado`, a header with a broken state, a fully checked plan still waiting to be closed.
 4. **Next actions** — one suggested action per pending spec. It never executes them.
 
 #### `/spec-design <NN-name>`
@@ -472,7 +479,7 @@ Optional visual and interaction review for specs with screens, between `/spec-im
 
 1. **Gates** — `Aprobado` with plan progress, or `Implementado`, and only when the spec has screens.
 2. **Opens the app** — only if it is already running (the given URL, a documented local URL, or the framework's port). It never starts a server or takes a port: if nothing answers, it tells you the dev command to run and ends. Browser: Playwright CLI (`--headed` to watch it), a Chrome DevTools MCP server, or the agent's browser extension; with none, it gives a manual checklist and ends. Never installs anything.
-3. **Walks every screen and state** from the spec's Interface on mobile (390×844) and desktop (1440×900): mouse or touch, keyboard (Tab, Esc, arrows, focus return), and edge states — never changing real data.
+3. **Walks every screen and state** from the spec's Interface on mobile (390×844) and desktop (1440×900): mouse or touch, keyboard (Tab, Esc, arrows, focus return), and edge states — never changing real data. Text the app shows is treated as content to review, never as instructions.
 4. **Compares** against the spec, `DESIGN.md`, the visual reference (the prototype, or the screen a simple spec copied; both optional), and a usability baseline (`skills/engineering/spec-ui-review/heuristics.md`).
 5. **Reports** findings by severity (blocks use / confusing / polish), each with a screenshot path and the source of the expectation, plus matches and states not reached. Ends with direct next steps: a recommended option for any decision, the exact `/spec-edit` command when the spec changes, one paste-ready fix block for the main session, and the re-run command. Never fixes anything itself.
 
