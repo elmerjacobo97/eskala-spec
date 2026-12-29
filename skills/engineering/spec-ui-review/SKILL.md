@@ -113,11 +113,11 @@ When running as a forked subagent, this report is your final message and the mai
 
 - **App:** `<url>` · **Browser:** <tool> · **Viewports:** mobile 390×844, desktop 1440×900
 
-**Findings** — most severe first:
+**Findings** — most severe first, numbered `F1, F2…` so the user can pick fixes by ID:
 
 | # | Severity | Screen · state · viewport | What is wrong | Expected (source) | Fix direction |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Blocks use | Viewer · open · mobile | Close and next share style and corner; easy to close by mistake | Close alone in a corner, arrows on the sides (spec Interface; heuristics: distinct actions) | Move arrows to the sides, restyle close as a quiet icon button |
+| F1 | Blocks use | Viewer · open · mobile | Close and next share style and corner; easy to close by mistake | Close alone in a corner, arrows on the sides (spec Interface; heuristics: distinct actions) | Move arrows to the sides, restyle close as a quiet icon button |
 
 Severities: **Blocks use** (a person cannot finish the task or loses work), **Confusing** (they can, but hesitate or make mistakes), **Polish** (a visible detail that drifts from `DESIGN.md` or the prototype).
 
@@ -137,8 +137,8 @@ Severities: **Blocks use** (a person cannot finish the task or loses work), **Co
 
 1. **Spec** (only if a decision or finding changes what the spec says): the exact `/spec-edit NN-slug "<change>"` command, with the change written out. Add "re-approve the spec afterwards" if it was `Aprobado`.
 2. **Fix** — pick one path and say which:
-   - **Step 1 is present** → `/spec-edit` turns the change into new unchecked plan steps, so the fix is the exact `/spec-impl NN-slug` command. No paste block is needed: say so.
-   - **No spec change** → one block to paste that lists every fix to make, one per line, with the file when known and the `DESIGN.md` rule to update when a decision changes one. Name where to paste it in plain words: "this same chat" (or `/spec-impl` during its pause), since "the main session" alone is unclear.
+   - **Step 1 is present** → `/spec-edit` turns the change into new unchecked plan steps, so the fix is the exact `/spec-impl NN-slug` command.
+   - **No spec change** → one line telling the user to reply in this same chat (or to `/spec-impl` during its pause) with what to fix: `all`, `blocking`, `blocking and confusing`, or IDs (`F1 F3`). The findings table already carries each fix direction, so never repeat it in a block to paste; name the `DESIGN.md` rule to update only when a decision changes one.
 3. **Check again**: the exact `/spec-ui-review NN-slug` command (with the URL and `--headed` if they were used).
 4. **Then**: `/spec-verify NN-slug` once the review is clean.
 

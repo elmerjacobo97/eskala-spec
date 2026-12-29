@@ -94,7 +94,7 @@ Review only the code touched by this spec (its diff or the files it owns) agains
 
 ### Phase 4 — Report (two separate axes, never merged)
 
-Present Axis 1 and Axis 2 **separately without merging or re-ranking across axes**, rendered **directly as clean Markdown in chat** (never wrapped in a code fence; translate headings and labels to the response language; keep paths, symbols, and `file:line` in backticks). Every finding carries a severity, a concrete fix, and `file:line` (plus spec line for Axis 1).
+Present Axis 1 and Axis 2 **separately without merging or re-ranking across axes**, rendered **directly as clean Markdown in chat** (never wrapped in a code fence; translate headings and labels to the response language; keep paths, symbols, and `file:line` in backticks). Every finding carries an ID, a severity, a concrete fix, and `file:line` (plus spec line for Axis 1). IDs are numbered per severity across both axes in report order — `C1, C2…` critical, `W1…` warning, `S1…` suggestion — so the user can pick fixes by ID.
 
 When running as a forked subagent, the report is your final message and the main session fixes from it: return it **complete and verbatim** — every finding with its `file:line` and fix, never a summary.
 
@@ -105,19 +105,19 @@ When running as a forked subagent, the report is your final message and the main
 - **Completeness**
   - ✓ 7/7 plan steps checked and evidenced in code
   - ✓ 5/6 acceptance criteria found in code
-  - ⚠ **WARNING** — Criterion "Reloading the page preserves high-scores" (`spec:L42`): persistence code not found (searched `localStorage`/`IndexedDB`).
+  - ⚠ **W1 · WARNING** — Criterion "Reloading the page preserves high-scores" (`spec:L42`): persistence code not found (searched `localStorage`/`IndexedDB`).
 - **Correctness**
   - ✓ Implementation matches the spec's intent for level progression
-  - ⚠ **WARNING** — Edge case from the spec ("empty high-score list", `spec:L45`) not handled (`src/ui/scores.js:44`).
-  - ✗ **CRITICAL** — Score formula adds 5 points, `spec:L40` says exactly 10 (`src/game/scoring.js:12`).
+  - ⚠ **W2 · WARNING** — Edge case from the spec ("empty high-score list", `spec:L45`) not handled (`src/ui/scores.js:44`).
+  - ✗ **C1 · CRITICAL** — Score formula adds 5 points, `spec:L40` says exactly 10 (`src/game/scoring.js:12`).
 - **Scope & Coherence**
   - ✓ Decisions reflected: versioned key `save:v1` used (`src/persistence.js:8`).
-  - ⚠ **SUGGESTION** — Spec names the module `src/levels.js`, code calls it `src/stages.js`.
+  - ⚠ **S1 · SUGGESTION** — Spec names the module `src/levels.js`, code calls it `src/stages.js`.
 
 #### Axis 2 — Standards & Smells
 
 - ✓ Follows repo standards (no hard violations)
-- ⚠ **SUGGESTION** — Feature Envy: `renderScoreboard` reaches into `persistence` internals instead of calling `loadHighScores()` (`src/ui/scores.js:28`).
+- ⚠ **S2 · SUGGESTION** — Feature Envy: `renderScoreboard` reaches into `persistence` internals instead of calling `loadHighScores()` (`src/ui/scores.js:28`).
 
 Severity rules:
 
@@ -142,8 +142,8 @@ Close with a compact Markdown summary reporting counts and worst finding **per a
 
 1. **Spec** (only if the spec must change): the exact `/spec-edit NN-slug "<change>"` command, with the change written out. Add "re-approve the spec afterwards" if it was `Aprobado`.
 2. **Fix** — pick one path and say which:
-   - **Step 1 is present** → `/spec-edit` turns the change into new unchecked plan steps, so the fix is the exact `/spec-impl NN-slug` command. No paste block is needed: say so.
-   - **No spec change** → one block to paste that lists every CRITICAL and WARNING fix, one per line, with its `file:line`. Suggestions go on a separate line marked optional. Name where to paste it in plain words: "this same chat" (or `/spec-impl` during its pause) — never "the main session" alone.
+   - **Step 1 is present** → `/spec-edit` turns the change into new unchecked plan steps, so the fix is the exact `/spec-impl NN-slug` command.
+   - **No spec change** → one line telling the user to reply in this same chat (or to `/spec-impl` during its pause) with what to fix: `all`, `critical`, `critical and warnings`, or IDs (`C1 C3 W2`). The findings above already carry each fix, so never repeat them in a block to paste.
 3. **Check again**: `/spec-verify NN-slug`.
 4. **Then**: `/spec-close NN-slug` once the audit has no CRITICAL or WARNING left.
 
