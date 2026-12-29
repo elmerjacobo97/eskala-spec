@@ -171,7 +171,7 @@ Each decision ideally has a short reason. Decisions without a reason are the fir
 /spec-impl NN-push-notifications
 ```
 
-`/product-spec` asks five things in a single pass — who asked for this, what they do today without it, what metric it should move (with a real baseline, not an adjective), the smallest version that tests the hypothesis, and the number that would make you kill it — then saves `specs/NN-slug.brief.md`. If there's no baseline to measure against, it doesn't invent one: it outputs a brief that says what to instrument first, and stops there.
+`/product-spec` asks five things in one fast block (plus at most one follow-up) — who asked for this, what they do today without it, what metric it should move (with a real baseline, not an adjective), the smallest version that tests the hypothesis, and the number that would make you kill it — then saves `specs/NN-slug.brief.md`. If there's no baseline to measure against, it doesn't invent one: it outputs a brief that says what to instrument first, and stops there.
 
 **Use it when** the feature's value or audience is not already obvious. **Skip it** for bug fixes, security patches, technical debt, or anything a client already requested with hard evidence — go straight to `/spec` in those cases.
 
@@ -377,7 +377,7 @@ A no-stakes thinking partner for ideas that are not ready for a spec yet:
 
 #### `/product-spec [short-topic]`
 
-Defines the business case, in a single pass:
+Defines the business case, in one fast block with at most one follow-up:
 
 1. **Evidence** — who asked, how many, how strong is the signal.
 2. **Metric** — baseline, target, and check-in date. No adjectives accepted.
@@ -390,7 +390,7 @@ Defines the business case, in a single pass:
 Designs the feature document. Goes through four phases:
 
 1. **Context** — reads the project-memory file (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, or `README.md`, whichever exists first), `GLOSSARY.md` if present, and previous specs.
-2. **Clarification** — runs dynamic rounds on the material ambiguity frontier (facts come from code, minor defaults are listed instead of opening new rounds), grounding every technical option with a 1-line concrete example (`Ex:`) and confirming **Testing seams** before drafting.
+2. **Clarification** — opens with what it understood and its doubts, then runs dynamic rounds on the material ambiguity frontier (facts come from code, minor defaults are listed instead of opening new rounds, a soft limit of three rounds, unanswerable questions become open questions with an owner), grounding every technical option with a 1-line concrete example (`Ex:`) and confirming **Testing seams** before drafting.
 3. **Section by section development** — generates and confirms each spec section before moving on, including at most one clear **Mermaid** diagram (`flowchart`, `sequenceDiagram`, or `stateDiagram-v2`) when it adds clarity, **Expand–Contract** groups for wide refactors, and ADR callouts.
 4. **Save** — writes the file in `specs/NN-slug.md` with status `Draft`.
 

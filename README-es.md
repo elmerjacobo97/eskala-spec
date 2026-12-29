@@ -167,7 +167,7 @@ Cada decisión idealmente tiene una razón breve. Las decisiones sin razón son 
 /spec-impl NN-notificaciones-push
 ```
 
-`/product-spec` hace cinco preguntas en una sola pasada — quién lo pidió, qué hacen hoy sin esto, qué métrica debería mover (con baseline real, no un adjetivo), cuál es la versión más chica que prueba la hipótesis, y qué número te haría matarlo — y guarda `specs/NN-slug.brief.md`. Si no hay baseline contra qué medir, no inventa uno: entrega un brief que dice qué instrumentar primero, y se detiene ahí.
+`/product-spec` hace cinco preguntas en un solo bloque rápido (más una repregunta como máximo) — quién lo pidió, qué hacen hoy sin esto, qué métrica debería mover (con baseline real, no un adjetivo), cuál es la versión más chica que prueba la hipótesis, y qué número te haría matarlo — y guarda `specs/NN-slug.brief.md`. Si no hay baseline contra qué medir, no inventa uno: entrega un brief que dice qué instrumentar primero, y se detiene ahí.
 
 **Úsalo cuando** el valor o la audiencia de la feature no es ya obvio. **Sáltalo** en bug fixes, parches de seguridad, deuda técnica, o cualquier cosa que un cliente ya pidió con evidencia dura — en esos casos ve directo a `/spec`.
 
@@ -350,7 +350,7 @@ Un partner de pensamiento sin stakes para ideas que aún no están listas para u
 
 #### `/product-spec [tema-corto]`
 
-Define el caso de negocio, en una sola pasada:
+Define el caso de negocio, en un solo bloque rápido con una repregunta como máximo:
 
 1. **Evidencia** — quién lo pidió, cuántos, qué tan fuerte es la señal.
 2. **Métrica** — baseline, target y fecha de chequeo. No acepta adjetivos.
@@ -363,7 +363,7 @@ Define el caso de negocio, en una sola pasada:
 Diseña el documento de la feature. Pasa por cuatro fases:
 
 1. **Contexto** — lee el archivo de memoria del proyecto (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md` o `README.md`, el primero que exista), `GLOSSARY.md` si existe y los specs previos.
-2. **Clarificación** — corre rondas dinámicas sobre la frontera de ambigüedad material (los hechos salen del código, los defaults menores se listan sin abrir otra ronda), aterrizando cada opción técnica con un ejemplo práctico de 1 línea (`Ej:`) y confirmando **Testing seams** antes de redactar.
+2. **Clarificación** — abre con lo que entendió y sus dudas, y luego corre rondas dinámicas sobre la frontera de ambigüedad material (los hechos salen del código, los defaults menores se listan sin abrir otra ronda, límite flexible de tres rondas, lo que nadie puede responder queda como pregunta abierta con responsable), aterrizando cada opción técnica con un ejemplo práctico de 1 línea (`Ej:`) y confirmando **Testing seams** antes de redactar.
 3. **Desarrollo sección por sección** — genera y confirma cada sección del spec antes de pasar a la siguiente, incluyendo como máximo un diagrama claro en **Mermaid** (`flowchart`, `sequenceDiagram` o `stateDiagram-v2`) cuando aporta claridad, grupos **Expand–Contract** para refactors transversales y aviso de decisiones candidatas a ADR.
 4. **Guardar** — escribe el archivo en `specs/NN-slug.md` con estado `Borrador`.
 
