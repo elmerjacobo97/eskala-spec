@@ -230,6 +230,22 @@ For small specs or very contained features, omit it.
 
 ---
 
+## Section 8 — Open questions (optional)
+
+Only when Phase 2 left a question the user could not answer alone. Each one names who must answer it and what it blocks. Resolve them with `/spec-edit` before the spec is approved.
+
+```markdown
+## Open questions
+
+| Question                                  | Who answers | Blocks                  |
+| ----------------------------------------- | ----------- | ----------------------- |
+| Does the invoice PDF carry the client logo? | Client      | Group 2, criterion C4   |
+```
+
+Omit the section when there are none.
+
+---
+
 ## Final section — What is NOT in (reinforcement)
 
 Repeat explicitly at the end what **will not** be done in this spec. This repetition is deliberate — the Scope section already says it, but at the end of the document it serves as a reminder when someone reads only the last lines.

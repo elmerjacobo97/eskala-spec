@@ -13,7 +13,7 @@ This skill runs **before** `/spec`, not instead of it. `/spec` designs *what get
 
 A feature with no metric is an opinion with a due date. The failure mode this skill targets is not "we built the wrong thing" — it's "we built a thing and nobody can say, three months later, whether it worked." That question has to be answered **before** the first line of the technical spec, not after shipping.
 
-This is deliberately a **single fast pass**, the opposite pacing of `/spec`. If this takes longer than answering five direct questions, something is being over-designed — stop and write the brief with what you have.
+This is deliberately a **fast pass**, the opposite pacing of `/spec`: one block of five questions, plus at most one short follow-up for vague or missing answers. If it takes longer than that, something is being over-designed — stop and write the brief with what you have.
 
 Read `template.md` (in the same directory as this skill) for the exact shape of the output document.
 
@@ -36,23 +36,33 @@ If you are not sure which case this is, ask the user directly — do not assume 
 ## Command flow
 
 - Reply in the same language as the initial prompt (same rule as `/spec`).
-- Everything happens in **one question block**, not phases. Ask once, wait for the answers, write the brief.
+- Everything happens in **one question block**, not phases: ask once, allow at most one follow-up, write the brief.
 
 ### Step 1 — Read context
 
 1. Read the project-memory file, trying in order: `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `README.md`.
 2. List `specs/` to find the next sequential `NN` and to check whether a `specs/NN-slug.brief.md` already exists for a feature with the same slug — if the user is refining a brief instead of starting one, resume that file instead of creating a new number.
 3. Note whether the project has any analytics/instrumentation described in its memory file. This determines whether Step 3's escape hatch is likely to trigger.
+4. Collect what is already known for each of the five questions below — from the conversation, the memory file, the code, or an earlier brief — so you propose answers instead of asking cold.
 
 ### Step 2 — One question block
 
-Ask all of these together, numbered, with a recommendation where you offer options. Do not spread this across multiple round trips.
+Open with two short blocks:
+
+- **What I understood** — 2–3 lines: the feature, who it is for, and what you already know from Step 1.
+- **My doubts** — what is unclear about the business case.
+
+Then ask the five questions together, numbered. Under each one, put your proposed answer when Step 1 gave you something to base it on (always for the 20% version and the kill criterion), so the user can reply `ok` to accept the proposals or correct only some. Questions where only the user holds the fact (evidence, workaround) stay open when you have nothing to propose.
 
 1. **Evidence.** Who asked for this, and how many? A single anecdote, a support ticket, and "N users hit this in the last month" are different strengths of evidence — which is it?
 2. **Current workaround.** What does the user do today without this feature? If there is no workaround and no visible pain, that itself is a finding — say so instead of inventing one.
 3. **Metric.** What number is this supposed to move? Reject vague answers ("better UX", "easier to use") and ask for a number: current baseline, target, and the date you'll check it. If the user cannot name a baseline, that is the signal for the escape hatch in Step 3 — don't force a fake number.
 4. **The 20% version.** What is the smallest version that would still test the hypothesis? Propose one yourself and ask the user to cut it further if possible.
 5. **Kill criterion.** At the check-in date, what result makes this get reverted or deprioritized rather than iterated on?
+
+**One follow-up, only if needed.** When an answer comes back vague or empty, ask about just those points once, concretely. After that, close the gaps without another round: a missing baseline triggers Step 3; weak or unknown evidence is written as an assumption with low confidence. If the user says they did not understand a question, explain it again with context and one example instead of repeating it.
+
+**Done when:** each of the five questions has an answer, a low-confidence assumption, or (for the metric) the Step 3 escape hatch.
 
 ### Step 3 — Escape hatch: no baseline, no brief
 
@@ -73,7 +83,7 @@ Once the five answers exist (or Step 3's instrumentation-only case applies):
 ## Hard rules
 
 - **Never write a technical spec or code here.** Only the `.brief.md` file.
-- **Never accept a metric without a baseline, a target, and a check-in date.** If any of the three is missing, keep asking or fall back to the Step 3 escape hatch.
+- **Never accept a metric without a baseline, a target, and a check-in date.** If any of the three is missing, ask for it in the one follow-up; if it is still missing, fall back to the Step 3 escape hatch.
 - **Never invent evidence.** If the user says "I think users want this," write that down as what it is — an assumption, not evidence — and say the brief's confidence is low.
 - **Never let this replace `/spec`.** This skill produces the *why*; `/spec` still owns the *what* and the *how*.
 - **If the user wants to skip straight to `/spec`,** that's a legitimate call per the "when to skip it" section above — don't insist.

@@ -37,8 +37,10 @@ Rules:
 
 - One question per decision, with 2–4 concrete options.
 - **Make each question self-explanatory.** The question text carries, in this order and in the user's words (not the implementer's): (a) what you already verified in the code or the conversation, if anything; (b) the decision itself; (c) one sentence saying what the answer defines ("This defines whether we need to send emails"). Read the code first and cite facts from it instead of asking what the codebase already knows.
-- **Ground every option with a concrete example.** Labels are short and understandable on their own. Each option states its practical consequence AND adds a 1-line real-world example (`Ex:` / `Ej:`) showing what actually happens, how it is invoked, or what breaks when picking that option — especially for technical or abstract choices. Skip `Ex:` only when the option is already a literal value (like a yes/no or a number).
-- **Frame single decisions for a "yes" default:** when asking one decision with a clear recommendation, phrase it so a plain "yes" accepts the recommendation.
+- **Ground every option with a concrete example.** Labels are short and understandable on their own. Each option states its practical consequence AND adds a 1-line real-world example (`Ex:` / `Ej:`) showing what actually happens, how it is invoked, or what breaks when picking that option — especially for technical or abstract choices. The example shows the consequence (what someone sees, does, or loses), never the option's own wording again. ❌ *Ex: "I read the privacy notice", with a link.* → ✅ *Ex: if someone complains, you can show "accepted on 03/12 at 10:41".* Skip `Ex:` only when the option is already a literal value (like a yes/no or a number).
+- **Plain words.** Write the question and its options the way the user would say them, not in implementation terms. When a technical or internal term is unavoidable, explain it in a few words the first time it appears ("an idempotency key — a code that stops a payment from being charged twice").
+- **Every question carries your recommendation, so one word can answer a round:** phrase a single decision so a plain "yes" accepts it, and close a grouped round with "`ok` accepts all the recommendations, or change only what you want (e.g. `ok, but B2`)".
+- **Re-pitch when it did not land:** if the user says they did not understand, explain the same point again with the missing context, in simpler words and with one concrete example. Do not repeat the original wording.
 - **Ask only on the decision frontier:** follow dependencies (scope → behavior → data → seams → details). Group questions in one message only when they are strictly independent (up to 4); if an answer can change or eliminate the next question, hold the dependent question for the next round. Wait for all answers before continuing.
 - Ask only about **material ambiguity** (scope, observable behavior, testing seams, acceptance criteria). For minor details, assume a reasonable default and list it under "assumed unless you say otherwise".
 
@@ -64,17 +66,39 @@ Before asking questions about the feature, make sure you have project context:
 
 If the `$ARGUMENTS` argument comes in empty, ask the user for an initial **single-sentence** description of what they want to build. If the description does not fit in one sentence, that is the first signal that the feature is too big — suggest splitting it before continuing.
 
+**Done when:** you have a one-sentence description and you have read the code the feature touches, so the facts in **What I understood** come from files, not guesses.
+
 ### Phase 2 — Clarify through questions
 
 This is the most important phase of the command. Your job here is to **resolve material ambiguities in rounds** without guessing in silence — and without turning it into an endless interrogation.
 
-Work the decision tree in **rounds** using the Question protocol:
+**Open with what you understood.** Before the first round, show two short blocks so the user can correct a misunderstanding before any question is asked:
+
+- **What I understood** — 2–4 lines: the goal, the scope as you read it, and the facts you verified in the code (with file references).
+- **My doubts** — every point you are not sure about. Each doubt becomes a question in a round or an entry under *"Assumed unless you say otherwise"*. Nothing stays silently assumed.
+
+Example:
+
+> **What I understood**
+> - Goal: users download their invoices as PDF.
+> - Scope: invoices only, not quotes.
+> - Verified in the code: `InvoiceTable` exists in `app/invoices/table.tsx`; no PDF library is installed.
+>
+> **My doubts**
+> - One invoice at a time, or several at once?
+> - Does the PDF carry the company logo?
+
+Then work the decision tree in **rounds** using the Question protocol:
 
 - **What belongs in a round:** only **material ambiguities** whose prerequisites are already settled (the decision frontier) — scope, observable behavior, important error/edge cases, data contracts, and testing seams.
 - **What stays out of rounds (prevents endless loops):**
   - Facts the codebase can answer → read the code and cite them; never ask.
   - Minor details with an obvious default → list them under *"Assumed unless you say otherwise"* instead of opening another round.
+- **Vague words and contradictions are questions.** When the user uses a vague or overloaded term, propose the precise one ("By 'account' do you mean the Customer or the User?"). When the glossary or the code contradicts what the user says, point at it ("Your code cancels whole Orders, but you said partial cancellation is possible. Which is right?").
 - **Dynamic rounds:** group up to 4 strictly independent questions per round and wait for all answers. Each round's answers reshape the tree: if an answer unlocks a new material ambiguity that could not be asked earlier, ask the next round. If no new material ambiguity remains, stop — never invent questions to fill a quota.
+- **Show progress.** Start each round with one line such as "Round 2 · about 2 decisions left", so the user sees the end coming.
+- **Soft limit of three rounds.** If material questions remain after round 3, say how many and let the user choose: one more round, or move them to assumptions and open questions.
+- **Unanswerable questions become open questions.** When the user does not know or the answer depends on someone else ("it depends on the client"), record it under **Open questions** with who must answer it, and keep going.
 
 **Question categories you should always consider:**
 
@@ -98,15 +122,18 @@ Work the decision tree in **rounds** using the Question protocol:
 
 **When to stop asking:**
 
-Stop as soon as the **material ambiguity frontier is empty** — meaning you can answer all five below without silently assuming any behavioral decision:
+Stop as soon as the **material ambiguity frontier is empty** — meaning all of the below hold without silently assuming any behavioral decision:
 
-1. Which files and modules will appear or change?
-2. What is the first executable step and what is the last one?
-3. What are the testing seams (if tests apply) and how do I verify the feature is finished?
-4. Are there any unresolved edge cases or branches unlocked by the user's last answers?
-5. Which existing components are reused, and which new components or packages are added (if any)?
+1. The user confirmed or corrected **What I understood**.
+2. Every doubt is answered, listed as an assumption, or recorded as an open question with its owner.
+3. You know which files and modules will appear or change, and which existing components are reused or which new components or packages are added (if any).
+4. You know the first executable step and the last one.
+5. You know the testing seams (if tests apply) and how to verify the feature is finished.
+6. No edge case or branch unlocked by the user's last answers is unresolved.
 
-When the frontier is empty, briefly list any minor defaults you are assuming and ask once in plain chat whether everything is covered to move to Phase 3 (e.g. "No more open questions — ready to draft the spec section by section, or is there an edge case we haven't covered?"). Do not start Phase 3 until the user confirms.
+When the frontier is empty, briefly list any minor defaults you are assuming and any open questions, and ask once in plain chat whether everything is covered to move to Phase 3 (e.g. "No more doubts on my side — ready to draft the spec section by section, or is there an edge case we haven't covered?").
+
+**Done when:** the user confirms that everything is covered. Phase 3 starts only after that.
 
 ### Phase 3 — Develop the spec section by section
 
@@ -119,10 +146,11 @@ Strict order:
 3. **Architecture & Flow (Mermaid)** — **at most one** clear, easy-to-read ` ```mermaid ` diagram (`flowchart`, `sequenceDiagram`, or `stateDiagram-v2`) showing the core flow or module interaction at a glance (keep it compact — roughly 5–10 nodes, no visual clutter). Quote labels containing special characters like parentheses or brackets. Never add a diagram just to fill space: omit this section when the feature is simple enough that plain text is clearer.
 4. **Data model** (concrete structures with real names). If the feature introduces no new data, skip this section and say so explicitly.
 5. **Interface** (only when the feature has screens). A short table: each part, how it behaves, the component or package it uses, and the existing file it is copied from. No colors, sizes, or spacing: those come from the project's design.
-6. **Implementation plan** (groups of checkbox steps: `### Group N — <name>` + `- [ ] N.M ...`; each step leaves the system functional and each group is a reviewable, commitable chunk — `/spec-impl` ticks them off as it implements). For wide cross-cutting refactors where vertical slices cannot stay green, structure groups as **Expand** (add new alongside old) → **Migrate** (green batches per module) → **Contract** (remove old).
+6. **Implementation plan** (groups of checkbox steps: `### Group N — <name>` + `- [ ] N.M ...`; each step leaves the system functional and each group is a reviewable, commitable chunk — `/spec-impl` ticks them off as it implements). When the current code makes the change awkward, the first group prepares it without changing behavior ("make the change easy, then make the easy change"). For wide cross-cutting refactors where vertical slices cannot stay green, structure groups as **Expand** (add new alongside old) → **Migrate** (green batches per module) → **Contract** (remove old).
 7. **Acceptance criteria** (boolean checklist, not aspirational, preceded by a brief **Testing seams** line naming the public seam(s), what they catch, and what they leave out when tests apply). One observable behavior per criterion. Include at least one error or edge case when it applies, not only the happy path, and ask the user which case would hurt most if it broke. When the feature has shared state (cache, queue, retries, concurrent requests), propose 1–3 `NEVER:` invariants (see the template) and let the user keep or drop each one.
 8. **Decisions taken and discarded** (with brief justification). If a decision meets all three ADR criteria — hard to reverse, surprising without context, and a real trade-off — and the repo already uses `docs/adr/`, note that it merits a short ADR once saved.
 9. **Identified risks** (only if applicable — if no relevant risks exist, skip it).
+10. **Open questions** (only if Phase 2 recorded any): each question with who must answer it and what it blocks.
 
 **After each section:**
 
@@ -138,6 +166,8 @@ Strict order:
 - Putting things into the implementation plan that are not in the scope.
 - Assuming file names or structures the user did not confirm.
 - Skipping the decisions section — that section is the one with the most long-term value.
+
+**Done when:** the user has confirmed every section that applies.
 
 ### Phase 4 — Save the spec
 
@@ -163,6 +193,7 @@ When all sections are confirmed:
 8. Confirm to the user:
    - Path of the created file.
    - Reminder: the spec is in `Draft` state. Change it to `Approved` once you have re-read it.
+   - If the spec has **Open questions**: list them with their owners, and say to resolve them with `/spec-edit NN-slug` before approving.
    - If you just created `specs/.spec-config.yml`, mention it exists and that `AutoCreateBranch` defaults to `true` (set it to `false` to control branch creation yourself).
    - If the spec has an Interface section (screens): optionally run `/spec-design NN-slug` before approving, to settle states, copy, accessibility, and a prototype when the screen is new or complex.
    - Next step: once reviewed and approved, run `/clear` (the saved spec file is the source of truth; a fresh window produces cleaner code) and then `/spec-impl NN-slug` to implement it.
@@ -185,7 +216,7 @@ Be direct and specific. Do not apologize for asking. Do not use phrases like "if
 
 Example of a well-formed block of independent questions:
 
-> Before writing the data model I need to clarify two things:
+> Round 2 · about 2 decisions left. Before writing the data model I need to clarify two things:
 >
 > **Question A — Persistence.** The game has no saved state today. Where do high scores live? This defines whether we need a storage layer.
 > - **A1. localStorage (Recommended):** fits in <5MB, needs no queries. *Ex: `localStorage.getItem('save:v1')` works synchronously with zero setup; cleared if the user wipes browser storage.*
@@ -195,7 +226,7 @@ Example of a well-formed block of independent questions:
 > - **B1. Version prefix in the key (Recommended):** bump `save:v1` → `save:v2` on breaking changes. *Ex: old saves stay untouched and a tiny loader migrates them on read.*
 > - **B2. Discard and rebuild:** ignore incompatible saves. *Ex: zero migration code, but players lose their high scores on a schema change.*
 >
-> Answer with your choices (e.g. `A1, B1`) or tell me something else.
+> `ok` accepts both recommendations, or change only what you want (e.g. `ok, but B2`), or tell me something else.
 
 ## Arguments
 
