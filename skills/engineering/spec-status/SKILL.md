@@ -28,12 +28,14 @@ List everything in `specs/`:
 - `NN-slug.md` → a spec.
 - `NN-slug.brief.md` → a product brief (from `/product-spec`).
 - `.spec-config.yml` and any other dotfiles → configuration, not specs.
-- `ui/` → prototypes from `/spec-design` (`ui/NN-slug.html`), not specs. Do not list them as entries.
+- `ui/` → prototypes from `/spec-design` (`ui/NN-slug.html`), not specs. Leave them out of the board.
 - Ignore anything that is not `.md`.
 
-Pair briefs with their specs by `NN-slug`. A brief with no spec is a valid, pending state — note it, do not flag it as an error.
+Pair briefs with their specs by `NN-slug`. A brief with no spec is a valid, pending state: note it in the briefs section, without a flag.
 
 If there are no specs at all: say so and suggest starting with `/spec`.
+
+**Done when:** every file in `specs/` is classified as spec, brief, or ignored.
 
 ### Phase 2 — Read each spec
 
@@ -43,7 +45,7 @@ For each spec file, read:
 - The **implementation plan**: count checked and unchecked steps (`- [x]` / `- [ ]`), including per-group progress if it is useful.
 - The **acceptance criteria**: same count.
 
-Do not modify anything while reading.
+**Done when:** every spec has its state, dependencies, and both counts.
 
 ### Phase 3 — Render the board
 
@@ -79,7 +81,7 @@ Close with:
 - Counts per state (e.g. "2 Borrador · 1 Aprobado · 1 Implementado").
 - One suggested next action per spec that is not done, in the same words of the table.
 
-Do not execute any of those actions. This skill is a board; the actions belong to the other skills.
+Stop there: this skill is a board, and the actions belong to the other skills.
 
 ---
 

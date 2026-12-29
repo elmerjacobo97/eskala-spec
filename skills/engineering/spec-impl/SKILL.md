@@ -31,7 +31,7 @@ Branch-creation config:
 
 ## Instructions
 
-Follow these four phases in strict order. **Do not advance to the next phase if the previous one did not complete correctly.**
+Follow the four phases in order. Each one ends on a **Done when** line; the next phase starts only when it holds.
 
 ---
 
@@ -56,6 +56,8 @@ If the spec name has a value:
 - If you do not find the file, show the available specs and ask the user to correct the name.
 - If you do find it, continue to Phase 2.
 
+**Done when:** you have exactly one spec file and know whether one-shot mode is on.
+
 ---
 
 ### Phase 2 — Validate the spec's state
@@ -66,17 +68,7 @@ In the file's contents, look for the line that contains the spec's state. The he
 
 **Absolute rule:** You can only continue if the state **means "Approved"** — regardless of the language used.
 
-Treat any of the following (and their equivalents in other languages) as the **Approved** state and continue:
-
-- English: `Approved`
-- Spanish: `Aprobado`
-- Portuguese: `Aprovado`
-- French: `Approuvé`
-- German: `Genehmigt`
-- Italian: `Approvato`
-- …or any other language's word that clearly means "approved"
-
-Anything else (Draft / Borrador, In review / En revisión, Implemented / Implementado, Obsolete / Obsoleto, or any unrecognized value) means **stop** and show the error message below.
+Match the value by meaning, in any language (`Approved`, `Aprobado`, `Aprovado`, `Approuvé`, `Genehmigt`, `Approvato`, …). Anything else means **stop** and show the error message below.
 
 | State category                            | Examples (any language)                           | Action                                                                     |
 | ----------------------------------------- | ------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -87,7 +79,7 @@ Anything else (Draft / Borrador, In review / En revisión, Implemented / Impleme
 | Obsolete                                  | `Obsolete`, `Obsoleto`, …                         | Stop. Show the error message below.                                        |
 | State line not found / unrecognized value | —                                                 | Stop. The file does not follow the expected format. Tell this to the user. |
 
-If you are unsure whether a value means "approved", **do not assume**. Stop and ask the user to clarify or to update the spec to the canonical wording.
+When you are unsure whether a value means "approved", stop and ask the user to clarify or to update the spec to the canonical wording.
 
 **Standard error message when the state does not mean Approved:**
 
@@ -105,7 +97,9 @@ To continue you have two options:
   2. If the spec still needs work, use /spec [name] to resume it.
 ```
 
-Do not offer alternatives, do not suggest "I can still start if you want". The block is intentional.
+End the reply with that message. The block is intentional, so it carries no offer to start anyway.
+
+**Done when:** the state means Approved, or you showed the error message and stopped.
 
 ---
 
@@ -124,11 +118,11 @@ Once you have confirmed the state means `Approved`:
 
    If the current branch is **neither the default branch nor `spec-NN-slug`**, treat it as an existing work branch (typically created by the ticket flow, e.g. `feat/<slug>`, `fix/<slug>`, `spec-NN/T<N>-<slug>`):
 
-   - **Do not create any branch. Do not read or apply `AutoCreateBranch`.** Stay on the current branch.
+   - **Stay on the current branch and skip `AutoCreateBranch`:** the ticket flow already made the work branch.
    - Announce: `Using existing work branch: <branch> (ticket flow; no new branch created).`
    - Skip to step 6.
 
-   This rule exists so `/spec-impl` cooperates with ticket-driven work: the ticket is the unit of tracking, and there is one work branch per task. Do not duplicate it with `spec-NN-slug`.
+   This rule exists so `/spec-impl` cooperates with ticket-driven work: the ticket is the unit of tracking, and there is one work branch per task.
 
 4. **Resolve the branch name.** The project's own convention wins over the default `spec-NN-slug`.
 
@@ -160,7 +154,7 @@ Once you have confirmed the state means `Approved`:
    Plain chat, in the user's language.
 
    - Any affirmative reply: create/switch to the branch exactly as in the `true` case above.
-   - A refusal, or no clear answer: **do not create any branch.** Say you will implement on the current branch (the one shown in the session context above) and ask whether to continue there. Do not improvise — wait for the answer.
+   - A refusal, or no clear answer: **stay on the current branch** (the one shown in the session context above), say you will implement there, and wait for the user to confirm.
 
 6. Visually confirm to the user the spec is ready and which branch is active, rendered as clean Markdown (translate labels to the response language):
 
@@ -170,13 +164,15 @@ Once you have confirmed the state means `Approved`:
    - **Branch:** `<branch>` (active — e.g. `created, default` / `created, project convention` / `resumed` / `existing ticket branch`)
    - **State:** `Approved` *(echo back the actual value found in the spec)*
 
-7. **Do not start implementing yet.** First show the spec summary to the user so they have it fresh. Extract and show:
+7. **Before implementing, show the spec summary** so the user has it fresh. Extract and show:
    - The **objective** (the line after `**Objective:**` / `**Objetivo:**` / equivalent label).
    - The **scope** (the `## Scope` / `## Alcance` / equivalent section).
    - The **implementation plan** (the grouped checkbox steps — `## Implementation plan` / `## Plan de implementación` / equivalent). If it has no groups, Phase 4 will propose them.
    - The **acceptance criteria** (the checklist — `## Acceptance criteria` / `## Criterios de aceptación` / equivalent).
 
 Match section headings by meaning, not by exact wording — the spec may be authored in any language.
+
+**Done when:** the branch is active and confirmed, and the spec summary is shown.
 
 ---
 
@@ -185,12 +181,12 @@ Match section headings by meaning, not by exact wording — the spec may be auth
 **First, resolve the groups.** The implementation plan may already be organized in groups (`### Group N — …`, `## Phase N`, `## Fase N`, or any heading that clearly means a group). Match by meaning, not by exact wording.
 
 - **If the plan has groups:** use them as they are.
-- **If the plan is a flat checklist:** propose a grouping of related steps — 2–5 steps per group, each group a coherent, independently reviewable chunk (e.g. schema → backend → UI → wiring). Show the proposed mapping to the user, ask for confirmation, and once confirmed write the group headings into the spec above the corresponding steps (`### Group 1 — <name>`). Do not reorder steps.
+- **If the plan is a flat checklist:** propose a grouping of related steps — 2–5 steps per group, each group a coherent, independently reviewable chunk (e.g. schema → backend → UI → wiring). Show the proposed mapping to the user, ask for confirmation, and once confirmed write the group headings into the spec above the corresponding steps (`### Group 1 — <name>`), keeping the steps in their order.
 - **If the plan has neither checkboxes nor groups** (legacy numbered list): convert it once — group headings plus `- [ ] N.M ...` steps — show the result, confirm, and continue.
 
 Then, depending on the mode:
 
-**Default mode — group by group.** Invoking `/spec-impl` on an approved spec is the go-ahead: do not ask for a start confirmation. Announce the plan and begin:
+**Default mode — group by group.** Invoking `/spec-impl` on an approved spec is the go-ahead, so start right away. Announce the plan and begin:
 
 ```
 Implementing the plan group by group. After each group I stop so you can review the diff and commit.
@@ -201,7 +197,7 @@ Group 1/M: <name> — starting now.
 Then, for each group, from first to last:
 
 1. Implement the group's steps **in order**, without stopping between steps. If `GLOSSARY.md` (or `GLOSSARY-MAP.md`) exists, read it silently so new symbols and files match the project's domain vocabulary.
-   - **Vertical slices (red → green):** for each step, write the failing test for the acceptance criterion it serves before writing the code, then write the minimal code to make it pass. Never write all tests for the group upfront (no horizontal slicing) and keep structural refactoring out of the red-green loop.
+   - **Vertical slices (red → green):** for each step, write the failing test for the acceptance criterion it serves before writing the code, then write the minimal code to make it pass. Write one test at a time, each just before its code (vertical, not horizontal slicing), and leave structural refactoring for after the loop.
    - **Testing seams & anti-patterns:** exercise the public seam(s) defined in the spec's `Testing seams` block (if absent, state your chosen seam in 1 line — what it catches and leaves out — before the first test). Derive expectations from the criterion text (no tautological formulas), test through public interfaces (no internal mocks or side-channel assertions), and mock only true external boundaries. Read `testing.md` (in this skill's directory) for concrete good/bad examples. Write at most one test per criterion, except for critical business rules (money, locked/closed records, access scope), which may have one more per failure mode. Skip tests only when the project has no test suite or the step is pure copy, styling, or layout.
    - **Graduated cadence:** run typecheck + the affected test file(s) per step; run the full test suite once at the end of the group.
    - **Screens:** when a step builds UI, follow the spec's Interface section (states, components, copied-from files, key copy), take values and visual rules from `DESIGN.md` if it exists (if the app's theme does not reflect its tokens yet, as in a new project, apply them to the theme in the first UI step), and open the linked prototype (`specs/ui/NN-slug.html` or the user's reference) for layout. The spec wins over the prototype on behavior; the prototype is a visual reference, never code to copy.
@@ -222,34 +218,34 @@ Then, for each group, from first to last:
 
    On the **last** group, skip the closing question, say that final verification of the acceptance criteria comes next, and continue to the verification below instead of stopping.
 
-4. **Stop and wait for the review (default mode — mandatory).** End your turn right after the question. Never start the next group in the same turn, even if the spec is small, the next group looks trivial, or nothing failed. Only `--one-shot` skips this pause. Do not start the next group until the user answers. Any reply that is not a stop or a change request means go on ("ok", "sigue", "next", "looks good", "dale", a thumbs-up…): no magic word is ever required. If the reply asks for changes to the group, make them first, then ask again.
+4. **Stop and wait for the review (default mode — mandatory).** End your turn right after the question, even when the spec is small, the next group looks trivial, or nothing failed; the next group starts only after the user answers. Only `--one-shot` skips this pause. Any reply that is not a stop or a change request means go on ("ok", "sigue", "next", "looks good", "dale", a thumbs-up…): no magic word is ever required. If the reply asks for changes to the group, make them first, then ask again.
 5. If a group is interrupted mid-way, the first unchecked `- [ ]` step is where work resumes — including in a later session. Skip steps already marked `- [x]`.
 
-**One-shot mode (`--one-shot`).** Same group logic, but never pause between groups: after each group's mini-summary, continue immediately to the next group. Pause only on one of the stop conditions below. Use it for small specs where reviewing group by group adds no value.
+**One-shot mode (`--one-shot`).** Same group logic, but after each group's mini-summary continue straight to the next group. Pause only on one of the stop conditions below. Use it for small specs where reviewing group by group adds no value.
 
 **Rules that hold in both modes:**
 
 **One rule above all:** implement what the spec says. If something in the spec looks suboptimal to you, mention it as an observation but implement what was agreed. Changes to the spec go into the spec, not into the code by surprise (use `/spec-edit` for that).
 
-**Re-read the spec from disk before each group.** The human may have edited it since you last read it; never rely on the earlier read.
+**Re-read the spec from disk before each group.** The human may have edited it since you last read it.
 
 **Only four reasons to stop *inside a group* (the mandatory pause after each group in default mode, step 4 above, is separate and always applies; these four also stop one-shot mode between groups):**
 
-1. **Real ambiguity** the spec does not resolve: describe it exactly, present two or three concrete options, wait for the user's decision. Do not improvise.
-2. **A step fails** or leaves the project broken (tests, build, or the step's own check fail): stop, report what failed, and do **not** mark that step `- [x]`. When diagnosing a failure, never theorize or edit blindly before having a single fast reproducing command that actually fails (*red-capable*); form 2–3 falsifiable hypotheses before instrumenting, remove any temporary debug logs, and if no clean seam exists for a regression test, flag it for `/spec-retro`.
-3. **The user asks for something out of scope:** remind them it is out of this spec's scope, suggest noting it for the next spec, do not implement it on this branch.
-4. **The spec turns out to be wrong or incomplete:** implementing it would require cutting, narrowing, deferring, or adjusting specified behavior, or the work needs more than the spec describes. Stop, describe exactly what does not fit, suggest `/spec-edit`, and do not absorb the change silently.
+1. **Real ambiguity** the spec does not resolve: describe it exactly, present two or three concrete options, and wait for the user's decision.
+2. **A step fails** or leaves the project broken (tests, build, or the step's own check fail): stop, report what failed, and leave that step unchecked. To diagnose it, first get a single fast command that reproduces the failure (*red-capable*), then form 2–3 falsifiable hypotheses before instrumenting or editing, remove any temporary debug logs, and if no clean seam exists for a regression test, flag it for `/spec-retro`.
+3. **The user asks for something out of scope:** remind them it is out of this spec's scope, suggest noting it for the next spec, and keep it off this branch.
+4. **The spec turns out to be wrong or incomplete:** implementing it would require cutting, narrowing, deferring, or adjusting specified behavior, or the work needs more than the spec describes. Stop, describe exactly what does not fit, and suggest `/spec-edit` instead of absorbing the change.
 
 **Keep a running list of your own changes.** From the first group on, accumulate every file you create or modify during this run (each group summary already prints a `Files:` line). The `/spec-close` skill uses that list to tell your changes apart from the human's: the spec's own files (`specs/NN-slug.md` and its brief) and any pending change attributable to this spec's plan go into the close commit; anything unattributable stays out by default.
 
 **When the last group is done — verify the acceptance criteria:**
 
 1. Go through the spec's acceptance criteria one by one.
-2. For each one, look for real evidence: run the project's test suite, build, or linter, or the manual check the spec itself describes (if cheap to run). Do not mark anything you did not actually verify.
+2. For each one, look for real evidence: run the project's test suite, build, or linter, or the manual check the spec itself describes (if cheap to run).
 3. Mark `- [x]` only the criteria you verified with evidence. Leave the rest unchecked.
 4. Never edit the `**Estado:**` / `**Status:**` line. That change is made by the human, not the agent.
 
-**Final summary (chat only — do not append it to the spec):**
+**Final summary (chat only, never in the spec):**
 
 Render it **directly as clean Markdown in chat** — never wrap the summary in a ` ```markdown ` fence. Translate section headings and labels into the response language; keep commands, paths, ids, and branch names exact; always list files as bullet points (never comma-separated):
 
@@ -280,7 +276,9 @@ Render it **directly as clean Markdown in chat** — never wrap the summary in a
 
 - **Next:** optionally run `/spec-qa NN-slug` for black-box acceptance tests written from the spec alone and, when the spec has screens, `/spec-ui-review NN-slug` to see them in a real browser; then `/spec-verify NN-slug` for a fresh, independent audit without implementation blind spots. When it passes, run `/spec-close NN-slug` to mark the spec Implemented and sync memory, then commit, merge, and open the PR/MR with your own git workflow.
 
-Build **How to test** from real commands discovered in the repo (`package.json`, `Makefile`, `pyproject.toml`, `Cargo.toml`, `CLAUDE.md`) and from the spec's acceptance criteria (especially any **Pending** items requiring human verification). Never invent commands that do not exist in the project.
+Build **How to test** from real commands discovered in the repo (`package.json`, `Makefile`, `pyproject.toml`, `Cargo.toml`, `CLAUDE.md`) and from the spec's acceptance criteria (especially any **Pending** items requiring human verification). Use only commands that exist in the project.
+
+**Done when:** every group is done, every completed step and every verified criterion is ticked, and the final summary is shown.
 
 ---
 

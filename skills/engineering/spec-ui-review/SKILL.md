@@ -45,6 +45,8 @@ The received argument is: `$ARGUMENTS`
 - **URL** — optional, any token starting with `http`. The page or base URL to review.
 - **`--headed`** — optional. The user wants to watch the browser while you work.
 
+**Done when:** one spec file is matched, or you listed the specs and ended.
+
 ### Phase 2 — Gate and index
 
 Read the spec completely. Match the state line by meaning (`**Estado:**`, `**Status:**`, any language).
@@ -62,12 +64,14 @@ Index the review targets:
 - `DESIGN.md` (root, then `docs/`): tokens and visual rules.
 - Read `heuristics.md` (in this skill's directory): the usability baseline.
 
+**Done when:** you have the list of screens and states to visit and the sources to compare against.
+
 ### Phase 3 — Open the app
 
-**URL** — the app must already be running. **Never start a dev server, a build, or a preview yourself**: the user owns the servers and the ports.
+**URL** — the app must already be running; the user owns the servers and the ports (see Hard rules).
 
 1. Take the expected URL, in this order: the argument; a local URL the project-memory file or README gives; the port in the framework's config, or the framework's default port.
-2. Check it answers with one request (`curl -sI <url>`). Do not scan other ports.
+2. Check that URL only, with one request (`curl -sI <url>`).
 3. **It answers** → continue.
 4. **It does not answer** → stop before opening any browser. Tell the user the app is not running at that URL, give the project's own dev command from its manifest (e.g. `pnpm dev`) so they start it in their terminal, and tell them to re-run `/spec-ui-review NN-slug`, adding the URL if it runs somewhere else. End.
 
@@ -78,7 +82,9 @@ Index the review targets:
 3. **The agent's own browser extension or built-in browser**, if available. It works in the user's browser, so it is visible too.
 4. **None** → say the review needs a browser tool, name the three options above, give a short manual checklist built from Phase 4 for the user to walk through, and end.
 
-Save screenshots under `${TMPDIR:-/tmp}/spec-ui-review/NN-slug/` with names like `mobile-viewer-first.png`. Never inside the project.
+Save screenshots under `${TMPDIR:-/tmp}/spec-ui-review/NN-slug/` with names like `mobile-viewer-first.png`, outside the project.
+
+**Done when:** the browser shows the app at the URL, or you ended with the start command or the manual checklist.
 
 ### Phase 4 — Walk every screen and state
 
@@ -94,6 +100,8 @@ For each screen in the Interface, and each state it lists:
 3. **Compare** what you see against, in this order: the spec's Interface and criteria, `DESIGN.md`, the visual reference — the prototype, or, when there is none, the **Copied from** screen opened in the app on the same viewport — and the `heuristics.md` baseline. The spec wins over the reference on behavior; `DESIGN.md` wins on values. With no prototype, no copied screen, and no `DESIGN.md`, the spec and the baseline are enough: say so in the report header.
 
 A state the UI cannot reach safely is **Not reached**, with the way a human can check it. Never change data to reach it.
+
+**Done when:** every listed state is screenshotted on both viewports, or marked **Not reached**.
 
 ### Phase 5 — Report
 
@@ -121,14 +129,14 @@ Severities: **Blocks use** (a person cannot finish the task or loses work), **Co
 
 - **Verdict:** ready / fix first (<count> blocking or confusing findings)
 
-**Decisions** — only when a finding contradicts the spec or `DESIGN.md` (the code does what was written, but what was written is the problem). Never leave it as "decide if…": for each one, give numbered options with the recommendation first and marked `(Recommended)`, each with its consequence. The steps below assume the recommendation; the user can answer with another option in the main session.
+**Decisions** — only when a finding contradicts the spec or `DESIGN.md` (the code does what was written, but what was written is the problem). Turn each one into a choice, never a bare "decide if…": for each one, give numbered options with the recommendation first and marked `(Recommended)`, each with its consequence. The steps below assume the recommendation; the user can answer with another option in the main session.
 
 **Next steps** — numbered, in order, one action each, every one ready to copy:
 
 1. **Spec** (only if a decision or finding changes what the spec says): the exact `/spec-edit NN-slug "<change>"` command, with the change written out. Add "re-approve the spec afterwards" if it was `Aprobado`.
 2. **Fix** — pick one path and say which:
    - **Step 1 is present** → `/spec-edit` turns the change into new unchecked plan steps, so the fix is the exact `/spec-impl NN-slug` command. No paste block is needed: say so.
-   - **No spec change** → one block to paste that lists every fix to make, one per line, with the file when known and the `DESIGN.md` rule to update when a decision changes one. Name where to paste it in plain words: "this same chat" (or `/spec-impl` during its pause) — never "the main session" alone.
+   - **No spec change** → one block to paste that lists every fix to make, one per line, with the file when known and the `DESIGN.md` rule to update when a decision changes one. Name where to paste it in plain words: "this same chat" (or `/spec-impl` during its pause), since "the main session" alone is unclear.
 3. **Check again**: the exact `/spec-ui-review NN-slug` command (with the URL and `--headed` if they were used).
 4. **Then**: `/spec-verify NN-slug` once the review is clean.
 
@@ -145,7 +153,7 @@ Before ending, close the browser session this skill opened.
 - **Never install anything.** A missing browser tool is reported with the options, never installed.
 - **Evidence for every finding:** a screenshot path and the source of the expectation (spec, `DESIGN.md`, prototype, or a named heuristic). Taste without a source is not a finding.
 - **The prototype is optional.** Its absence is never a finding and never a reason to stop.
-- **Never start servers or take ports.** The app must be running already; if it is not, ask the user to start it and end.
+- **Never start servers or take ports** (no dev server, build, or preview). The app must be running already; if it is not, ask the user to start it and end.
 - **Clean up:** close the browser session you opened, even when ending early.
 
 ## Summary of expected behavior

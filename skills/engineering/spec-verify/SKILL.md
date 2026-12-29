@@ -54,6 +54,8 @@ Read the spec completely. Index, by meaning rather than exact wording:
 
 If the spec shows **no implementation progress** (nothing checked, state still `Draft` / `In review` / equivalent), say so and stop: there is nothing to verify yet. Suggest `/spec-impl` when it is approved.
 
+**Done when:** you know the state, every claim to check, and the diff scope — or you stopped because nothing is implemented.
+
 ### Phase 3 — Two-axis evidence gathering
 
 Run **two independent audit axes** so clean code never masks a spec deviation (and vice versa). When your agent supports subagents, run Axis 1 and Axis 2 as **parallel fresh-context subagents** (cap each axis report at ~400 words). When running single-agent, execute Axis 1 completely before starting Axis 2.
@@ -75,7 +77,7 @@ For each acceptance criterion, business rule, and decision in the spec:
 - Invent 2–3 hostile cases: boundary values (0, negative, maximum), empty or null input, duplicates, wrong order, data from another owner or scope, repeated or concurrent calls, a user with the wrong role.
 - Search the tests for each case. A hostile case with no test is a WARNING.
 - Read the code path for each case. If you can show it fails, it is a CRITICAL with `file:line` and the exact input.
-- You may run existing tests or read-only commands. Never write files in the repo.
+- Stay read-only: run existing tests or read-only commands only.
 
 Report these findings inside Axis 1 (`CORRECTNESS`).
 
@@ -87,6 +89,8 @@ Review only the code touched by this spec (its diff or the files it owns) agains
 2. **Sibling module consistency:** compare touched/new files against 1–2 existing sibling modules in the same area (folder placement, layer boundaries, error handling, export style) so architectural conventions are enforced even when no `docs/CODING_STANDARDS.md` exists yet.
 3. **Baseline (smells, size, security)** — read `standards.md` (in this skill's directory) for the 12 Fowler smells, the smart file/function size thresholds, the security baseline, and precedence rules. Smells are judgement calls (`SUGGESTION`, or `WARNING` when they create clear maintenance/bug risk), never hard violations. Security findings use the baseline's own severity rules and must name the concrete input → sink data flow.
 4. **Skip what tooling already checks:** omit formatting, lint, or type errors already enforced by the project's automated checks.
+
+**Done when:** every plan step, criterion, and decision has evidence or a finding, every hostile case was searched, and every touched file was checked against the standards.
 
 ### Phase 4 — Report (two separate axes, never merged)
 
@@ -147,14 +151,16 @@ When the audit is clean, skip the decisions and go straight to step 4.
 
 If no `docs/CODING_STANDARDS.md` (or root `CODING_STANDARDS.md`) exists in the repo, add a single optional 1-line note at the end mentioning that `/spec-retro` can generate a short project-tailored `docs/CODING_STANDARDS.md` from this codebase's real conventions if desired.
 
-If any check is `Not verified` and there is no CRITICAL, do not say "safe to merge". Say instead: "No critical issues in the checks that ran; not verified: <checks and reasons>."
+If any check is `Not verified` and there is no CRITICAL, replace "safe to merge" with: "No critical issues in the checks that ran; not verified: <checks and reasons>."
 
 The **mismatch direction** matters and must be explicit:
 
 - **Code is right, the spec is stale** → the authoritative fix is `/spec-edit NN-slug` (reconcile the spec to reality).
 - **Spec is right, the code drifted** → the fix is code; the biggest gaps are already listed with locations.
 
-Never decide this silently in ambiguous cases — present what you found and let the human choose.
+In ambiguous cases, present what you found and let the human choose.
+
+**Done when:** the report ends with the per-axis summary and the numbered next steps.
 
 **Closing is a separate step.** This skill never commits, merges, or marks the spec. When the audit passes, the close request is `/spec-close NN-slug`; when it finds gaps, point at `/spec-edit` (stale spec) or the code fix first, and close after that.
 
@@ -163,10 +169,10 @@ Never decide this silently in ambiguous cases — present what you found and let
 ## Hard rules
 
 - **Read-only.** Never edit code, never edit the spec, never mark checkboxes, never touch the `**Estado:**` / `**Status:**` line.
-- **Never fix while verifying.** Fixes happen after this audit ends, outside it: code fixes in the main session (or `/spec-impl`), spec fixes with `/spec-edit`. Then re-run `/spec-verify` for a fresh look.
+- **Fixes happen after the audit, outside it:** code fixes in the main session (or `/spec-impl`), spec fixes with `/spec-edit`. Then re-run `/spec-verify` for a fresh look.
 - **Checkboxes are claims, not evidence.** A checked box with no code behind it is a finding.
 - **Evidence or it did not happen.** Every finding carries a `file:line` or the exact command and result.
-- **No tests defined?** Say it plainly — do not pretend the absence of tests is a pass.
+- **No tests defined?** Report it plainly as a finding, never as a pass.
 - **Never count a skipped check as a pass.** A check that applies but has no usable evidence is reported as `Not verified (<reason>)`. A check that does not apply to this spec is `Not applicable`. Only the first one lowers confidence in the verdict.
 - **When unsure, pick the lower severity** (SUGGESTION < WARNING < CRITICAL). Every finding carries a concrete fix and `file:line`; no vague advice like "consider reviewing".
 

@@ -59,6 +59,8 @@ Then index, by meaning rather than exact wording:
 
 These are your only sources for expected behavior. Never derive an expected value from the implementation.
 
+**Done when:** the gate passed and every criterion has a number `C1…Cn` — or you ended because there is nothing to test.
+
 ### Phase 3 — Detect the test tooling (per package)
 
 Discover what the project already has. Never install or add a dependency.
@@ -74,9 +76,11 @@ Discover what the project already has. Never install or add a dependency.
 | **Unit** | Any runner (Vitest, Jest, Pest, pytest, `go test`) with no DOM or HTTP layer | Pure rules the criterion states directly (a formula, a validation) |
 
 3. For each criterion pick the **highest available level that can observe it** from the outside: E2E → Component → HTTP → Unit. A UI criterion with only a unit runner is tested at the logic level it can reach, and its visible part is `Not verified`.
-4. If no level can observe a criterion, mark it `Not verified (<missing tool>)` with the one concrete thing to add (e.g. "add `@testing-library/react` + `jsdom` to `apps/web`"). Do not invent commands.
+4. If no level can observe a criterion, mark it `Not verified (<missing tool>)` with the one concrete thing to add (e.g. "add `@testing-library/react` + `jsdom` to `apps/web`").
 
-Find the exact run command for each package from its scripts (`package.json`, `composer.json`, `Makefile`) — never guess one.
+Take the exact run command for each package from its scripts (`package.json`, `composer.json`, `Makefile`).
+
+**Done when:** every criterion has a level and a package with a real run command, or is marked `Not verified` with the one thing to add.
 
 ### Phase 4 — Write the tests (black-box)
 
@@ -92,16 +96,20 @@ For each criterion you can observe:
 - **New files only.** Create new test files; never edit or delete existing tests, fixtures, or production code. A shared helper you would need to change is a finding, not an edit.
 - **Test environment only.** Use the project's test database, test env file, and mocking setup (e.g. MSW if present). Never point tests at a real or production database or URL, and never run commands that wipe or reseed real data.
 
+**Done when:** every observable criterion has at least one new test named after it.
+
 ### Phase 5 — Run and classify
 
 Run only the new test files, with each package's real command.
 
-E2E needs the app running: use the runner's own server setup (e.g. `webServer` in `playwright.config.*`). If it has none and the app is not reachable, do not start long-running servers yourself — mark those criteria `Not verified (app not running)` and give the exact start command from the project's scripts.
+E2E needs the app running: use the runner's own server setup (e.g. `webServer` in `playwright.config.*`). If it has none and the app is not reachable, leave starting it to the user: mark those criteria `Not verified (app not running)` and give the exact start command from the project's scripts.
 
 Classify every failure before reporting it:
 
 - **The test is wrong** (bad selector, wrong setup, missing fixture, typo): fix your own test. At most 2 attempts per test; after that, mark it `Not verified (<reason>)`.
 - **The app is wrong** (the system does something the spec says it must not, or fails to do what it must): this is the finding. Keep the test failing. Never weaken an assertion, skip the test, or change production code to make it pass.
+
+**Done when:** every new test passed, or its failure is classified as an app finding or `Not verified`.
 
 ### Phase 6 — Report
 
@@ -153,7 +161,7 @@ The report is your final message, and the main session fixes from it: return it 
 
 When everything passes, skip the decisions and go straight to step 4.
 
-If any criterion is `Not verified` and none failed, do not say "all criteria pass". Say: "No failures in the criteria tested; not verified: <list>."
+If any criterion is `Not verified` and none failed, replace "all criteria pass" with: "No failures in the criteria tested; not verified: <list>."
 
 ---
 
