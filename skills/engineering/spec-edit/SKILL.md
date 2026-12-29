@@ -60,9 +60,14 @@ Read the spec file completely before touching anything. Build a mental index of:
 
 ### Phase 3 — Understand the change
 
-If the change request is already clear and specific (e.g. "remove the combo system from the plan"), skip to Phase 4.
+Start with two short blocks, even when the request looks clear, so a misreading is caught before any edit is drafted:
 
-If it is vague or missing, ask **one block of 2–4 concrete questions** — not a long interview. Each question states what the answer defines, and never asks what the spec or code already answers. Examples of the right shape:
+- **What I understood** — 1–3 lines: the change as you read it and the sections it touches.
+- **My doubts** — what is unclear. Leave it out when you have none.
+
+If the change request is clear and you have no doubts (e.g. "remove the combo system from the plan"), go on to Phase 4 in the same reply.
+
+If it is vague or missing, ask **one block of 2–4 concrete questions** — not a long interview. Each question states what the answer defines, carries your recommended answer when you have one (so `ok` accepts them all), and never asks what the spec or code already answers. If the user says they did not understand, explain it again with context and one example instead of repeating it. Examples of the right shape:
 
 1. What exactly changes — scope, plan, criteria, decisions, or several?
 2. What must stay exactly as it is?
@@ -75,6 +80,8 @@ If it is vague or missing, ask **one block of 2–4 concrete questions** — not
 - **The intent fundamentally changed, or the scope exploded into different work** → recommend a new spec with `/spec`, and stop there unless the user insists on editing.
 
 Keep replies in the language resolved at the top of this skill (user prose first, otherwise the spec's language).
+
+**Done when:** you can name every section the change touches, and the user has confirmed **What I understood** or answered the questions.
 
 ### Phase 4 — Impact analysis and preview
 

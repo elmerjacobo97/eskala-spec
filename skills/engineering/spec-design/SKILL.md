@@ -34,8 +34,12 @@ Design system file:
 Plain chat, so it works in any agent. Ask only about **material UX decisions** — ones that change what the user sees or does. Read the code first and never ask what the project already answers.
 
 - **Decisions:** a numbered list, recommendation first and marked `(Recommended)`, each option with its consequence and a 1-line concrete example (`Ex:` / `Ej:`), closing with "or tell me something else". Up to 4 strictly independent questions per message, labeled `A`, `B`… with options `A1`, `A2`…
+- **Examples show the consequence:** the `Ex:` / `Ej:` line shows what someone sees, does, or loses with that option, never the option's own wording again.
+- **Plain words:** write questions and options the way the user would say them, not in implementation terms. Explain an unavoidable technical or internal term in a few words the first time it appears.
 - **Confirmations:** one short plain question; any affirmative reply proceeds. No `[y/N]`, no magic words.
 - **Minor details:** pick a sensible default and list it under "assumed unless you say otherwise" instead of asking.
+- **One word can answer a round:** close a grouped round with "`ok` accepts all the recommendations, or change only what you want (e.g. `ok, but B2`)".
+- **Re-pitch when it did not land:** if the user says they did not understand, explain the same point again with the missing context, in simpler words and with one concrete example.
 
 Example of a material decision: "Where does the invoice detail open? 1. Side panel (Recommended) — the list stays visible. *Ej: click a row, the detail slides in from the right, Esc closes it.* 2. Own page — shareable URL, more room. *Ej: `/invoices/123`, back button returns to the list.*"
 
@@ -104,6 +108,11 @@ The user can override the tier. At any point the user may hand you a reference (
 
 ### Phase 5 — Design decisions
 
+Open with two short blocks, so the user can correct a misreading before any decision is asked:
+
+- **What I understood** — 2–4 lines: the screens in scope, the user goal of each, and the existing screens you will copy from (with file references).
+- **My doubts** — every UX point you are not sure about. Each doubt becomes a question or an entry under "assumed unless you say otherwise". Nothing stays silently assumed.
+
 For each screen, settle:
 
 1. **User goal** — one line: what the person is trying to get done here.
@@ -119,7 +128,9 @@ For each screen, settle:
 6. **Key copy** — titles, primary button labels, empty-state text, error messages, confirmations, in the product's language and voice.
 7. **Accessibility** — see the rules below.
 
-Ask the material decisions with the question protocol; list the minor ones as assumed defaults.
+Ask the material decisions with the question protocol; list the minor ones as assumed defaults. When a decision depends on someone else (the client, a brand owner), record it as an open question with its owner in the Phase 7 edit instead of guessing.
+
+**Done when:** every screen has its goal, structure, states, components, interaction, and key copy settled, and the user has confirmed them.
 
 **Standards precedence.** If the project or the agent provides accessibility, framework, or styling standards (a skill, a standards file, an agent rules file), apply them: they override the baseline below.
 
@@ -155,6 +166,7 @@ Prepare the edits to `specs/NN-slug.md` and show them as a ` ```diff ` preview, 
   - `**Key copy:**` the strings that matter, one per line.
   - `**Accessibility:**` only what is specific to this feature (the baseline is implied).
 - **Acceptance criteria:** add one boolean criterion per state that can be tested and is not already covered. Ex: "With no invoices, the list shows the empty state with the 'Create invoice' action."
+- **Open questions:** add any decision from Phase 5 that waits on someone else to the spec's `Open questions` section (create it if missing), with who must answer it.
 - Update the header date. Never touch `**Estado:**`.
 
 If the design surfaced a reusable rule (a new pattern other screens will follow — e.g. how every image viewer or dialog is operated), propose it as a separate, minimal edit to `DESIGN.md`, so the next spec inherits it instead of deciding it again.

@@ -50,11 +50,15 @@ If the investigation changes how you understand the topic, say that before answe
 Respond with this shape:
 
 1. **What exists today** — short, with file references, no guessing.
-2. **2–3 concrete options** — each with: what it means in practice (including a 1-line concrete example of how it looks or behaves), what it costs, what it risks, and how it fits this codebase. More than three options is noise; if the space is bigger, group it.
+2. **2–3 concrete options** — each with: what it means in practice (including a 1-line concrete example of the consequence: what someone sees, does, or loses — never the option's own wording again), what it costs, what it risks, how it fits this codebase, and the assumptions it rests on (e.g. "assumes one user per account"), so the user can knock out an option by correcting one line. More than three options is noise; if the space is bigger, group it.
    - **When designing an interface or module boundary (Design It Twice):** make the options deliberately shaped by contrasting constraints (e.g., *minimal interface* with 1–3 entry points vs. *maximum flexibility* vs. *ergonomics for the most common caller*), and compare them by **depth** (how much complexity sits behind a simple interface), **locality**, and **seam placement** (where behavior can vary or be tested).
 3. **An opinionated recommendation** — pick one (or a concrete hybrid) and say why, plainly. Never hand back a neutral menu.
 
 Then ask focused questions only if a real fork remains. Do not interrogate; the point is to think together. One question at a time, each saying what the answer defines and framed so "yes" accepts your recommendation when a clear default exists. Read the code before asking and cite it. Draw flows in plain ASCII (`+ - | -->`).
+
+Write options and questions in plain words, the way the user would say them; explain an unavoidable technical or internal term in a few words the first time it appears.
+
+Two things always count as a real fork: a vague or overloaded term ("By 'account' do you mean the Customer or the User?") and a contradiction between what the user says and what the code does ("Your code cancels whole Orders, but you said partial cancellation is possible. Which is right?"). If the user says they did not understand, explain it again with context and one example instead of repeating it.
 
 ### Phase 4 — Iterate until it crystallizes
 

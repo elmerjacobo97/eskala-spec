@@ -40,9 +40,13 @@ Specs:
 Plain chat, so it works in any agent. Read the code first and **never ask what the project already answers** — cite it instead.
 
 - **Decisions:** a numbered list, recommendation first and marked `(Recommended)`, each option with its consequence and a 1-line concrete example (`Ex:` / `Ej:`), closing with "or tell me something else". Up to 4 strictly independent questions per message, labeled `A`, `B`… with options `A1`, `A2`…
+- **Examples show the consequence:** the `Ex:` / `Ej:` line shows what someone sees, does, or loses with that option, never the option's own wording again.
+- **Plain words:** write questions and options the way the user would say them, not in implementation terms. Explain an unavoidable technical or internal term in a few words the first time it appears.
 - **Confirmations:** one short plain question; any affirmative reply proceeds. No `[y/N]`, no magic words.
 - **Minor details:** pick a sensible default and list it under "assumed unless you say otherwise" instead of asking.
 - **Frontier order:** product → architecture → quality → code rules. Hold a question whose answer depends on an earlier one.
+- **One word can answer a block:** close each block with "`ok` accepts all the recommendations, or change only what you want (e.g. `ok, but B2`)".
+- **Re-pitch when it did not land:** if the user says they did not understand, explain the same point again with the missing context, in simpler words and with one concrete example.
 
 ## Instructions
 
@@ -78,12 +82,16 @@ Propose a size with a one-line reason and let the user confirm or change it. The
 
 Only what the facts list does not answer, on the frontier order. In **New** mode, every stack question carries a recommendation that fits the product.
 
+Before the first block, show **What I understood** (2–4 lines: the project, its mode and size, and the key facts from Phase 2) and **My doubts** (what the facts leave unclear), so the user can correct a misreading first. Start each block with its progress, e.g. "Block 2 of 4 · Architecture", and skip a block whose gaps are empty. When the user does not know an answer yet, record your recommendation as a visible assumption marked "to confirm" instead of reopening the block.
+
 1. **Product** — what it is, for whom, the problem it solves, what it is **not** (non-goals), and, for medium and large, the business model.
 2. **Architecture** — stack, where data lives, hosting, folder structure, and the boundaries between layers or modules.
 3. **Quality** — testing policy (none / minimal / full; which tool; which level: unit, component, end-to-end), lint and format, and the exact commands that verify a change.
 4. **Code rules** — naming, file organization, error handling, comments, and anything the user always wants enforced.
 
 Visual identity, voice for UI copy, and motion (animations or not) live in `DESIGN.md`, which `/spec-design` creates with the first spec that has screens. Do not ask them here. If the user volunteers them, tell them to give those inputs to `/spec-design`.
+
+**Done when:** every gap in the four blocks has an answer or a visible "to confirm" assumption.
 
 ### Phase 5 — Place each fact in exactly one file
 
