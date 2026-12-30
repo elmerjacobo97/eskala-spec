@@ -94,15 +94,16 @@ case "$AGENT" in
 
   codex)
     OUT="$TARGET/AGENTS.md"
+    # Markers keep the former repo name so existing installs are replaced, not duplicated.
     BLOCK_START="<!-- spec-flow-skills:start -->"
     BLOCK_END="<!-- spec-flow-skills:end -->"
 
     tmp_block="$(mktemp)"
     {
       echo "$BLOCK_START"
-      echo "## Skills (spec-flow-skills)"
+      echo "## Skills (Eskala Spec)"
       echo
-      echo "Installed from https://github.com/elmerjacobo97/spec-flow-skills. Each entry is a workflow you can invoke by reading the linked file and following its steps."
+      echo "Installed from https://github.com/elmerjacobo97/eskala-spec. Each entry is a workflow you can invoke by reading the linked file and following its steps."
       echo
       skill_dirs | while IFS= read -r src; do
         name="$(basename "$src")"
