@@ -1,21 +1,21 @@
 [English](README.md) · [Español](README-es.md)
 
 <p align="center">
-  <h1 align="center">Spec-Driven Skills para Claude Code</h1>
-  <p align="center">Planifica la feature. Apruébala. Impleméntala por grupos.</p>
+  <h1 align="center">Eskala Spec</h1>
+  <p align="center">Skills para desarrollo spec-driven. Planifica la feature. Apruébala. Impleméntala por grupos.</p>
 </p>
 
 <p align="center">
-  <img alt="Licencia" src="https://img.shields.io/github/license/elmerjacobo97/spec-flow-skills">
-  <img alt="Último release" src="https://img.shields.io/github/v/release/elmerjacobo97/spec-flow-skills">
-  <img alt="GitHub Stars" src="https://img.shields.io/github/stars/elmerjacobo97/spec-flow-skills?style=social">
-  <img alt="Skills" src="https://img.shields.io/badge/skills-9-blue">
+  <img alt="Licencia" src="https://img.shields.io/github/license/elmerjacobo97/eskala-spec">
+  <img alt="Último release" src="https://img.shields.io/github/v/release/elmerjacobo97/eskala-spec">
+  <img alt="GitHub Stars" src="https://img.shields.io/github/stars/elmerjacobo97/eskala-spec?style=social">
+  <img alt="Skills" src="https://img.shields.io/badge/skills-13-blue">
 </p>
 
 ## Inicio rápido
 
 ```bash
-npx skills@latest add elmerjacobo97/spec-flow-skills
+npx skills@latest add elmerjacobo97/eskala-spec
 ```
 
 ## Skills
@@ -244,22 +244,22 @@ Esa separación es lo que evita el scope creep silencioso.
 ### Opción 1 — skills.sh (recomendado, Claude Code)
 
 ```bash
-npx skills@latest add elmerjacobo97/spec-flow-skills
+npx skills@latest add elmerjacobo97/eskala-spec
 ```
 
 Para desinstalar:
 
 ```bash
-npx skills@latest remove elmerjacobo97/spec-flow-skills
+npx skills@latest remove elmerjacobo97/eskala-spec
 ```
 
 
 ### Opción 2 — Otros agentes (Cursor, Codex, Antigravity, opencode)
 
 ```bash
-git clone https://github.com/elmerjacobo97/spec-flow-skills ~/.spec-flow-skills
+git clone https://github.com/elmerjacobo97/eskala-spec ~/.eskala-spec
 cd ~/tu-proyecto
-~/.spec-flow-skills/scripts/install-to-agent.sh <agent>
+~/.eskala-spec/scripts/install-to-agent.sh <agent>
 ```
 
 `<agent>` puede ser `claude`, `cursor`, `codex`, `antigravity` u `opencode`. Ver [README.md](./README.md#installation) para detalles.
@@ -546,6 +546,8 @@ Este proyecto usa [release-please](https://github.com/googleapis/release-please)
 ## Licencia
 
 MIT
+
+Producido por [Eskala](https://eskala.dev)
 
 ---
 

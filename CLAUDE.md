@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Purpose
 
-This repo is a workspace for authoring Claude Code slash-command skills, specifically for a spec-driven development workflow. Skills are written in **Spanish**.
+This repo (**Eskala Spec**) is a workspace for authoring Claude Code slash-command skills, specifically for a spec-driven development workflow. Skills are written in **Spanish**.
 
 ## Skill authoring conventions
 
@@ -134,7 +134,7 @@ A spec can be split into tracker tickets — one per implementation-plan group �
 
 The repo is consumed by users in two ways:
 
-1. **skills.sh** (`npx skills@latest add elmerjacobo97/spec-flow-skills`) — auto-discovers public GitHub repos with `skills/**/SKILL.md`. Just push to GitHub.
+1. **skills.sh** (`npx skills@latest add elmerjacobo97/eskala-spec`) — auto-discovers public GitHub repos with `skills/**/SKILL.md`. Just push to GitHub.
 2. **Multi-agent installer** (`scripts/install-to-agent.sh <agent>`) — translates skills for Cursor (`.cursor/rules/*.mdc`), Codex (`AGENTS.md` block + `.codex/skills/`), Antigravity (`.antigravity/skills/`), and opencode (`.opencode/commands/*.md`). Run from the _target_ repo, not this one.
 
 `scripts/link-skills.sh` symlinks every skill into `~/.claude/skills` for local development.
